@@ -23,9 +23,7 @@ var SHEETS = SHEET_SONGS.concat(BOOKS.map(function (b) {
   };
 }));
 
-function sheetNorm(s) {
-  return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
-}
+// sheetNorm dinh nghia o module 00 (shared.js) vi cac module 02 va 06 nap truoc module nay cung dung no.
 
 var sheetList = document.getElementById("sheetList");
 var sheetRows = [];

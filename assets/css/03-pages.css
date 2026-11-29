@@ -224,6 +224,19 @@
 .plist .facade .p-title { position: absolute; left: 12px; right: 12px; bottom: 10px; color: #ffffff; font-weight: 600; font-size: 0.84rem; line-height: 1.4; text-align: left; }
 .plist .facade .play i { width: 46px; height: 46px; background: rgba(255, 255, 255, 0.94); }
 .plist .facade .play svg { width: 19px; height: 19px; fill: var(--accent); }
+
+/* Thẻ phát CẢ playlist “Cảm nhận của học viên lớp online” ngay tại trang
+   (tab Video và đầu mục video của tab Cảm nhận): bấm nút phát mở popup
+   phát playlist dạng videoseries bằng chính trình phát chung — trước đây
+   playlist chỉ là một link dẫn ra YouTube nên trong trình xem của ứng
+   dụng bấm vào không bật lên được. */
+.playlist-feature { max-width: 760px; margin: 22px 0 4px; }
+#cam-nhan .playlist-feature { margin-top: 0; margin-bottom: 18px; }
+.playlist-feature .facade { background: var(--accent); }
+.playlist-feature .facade .p-num { position: absolute; top: 14px; left: 16px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.85); }
+.playlist-feature .facade .p-title { position: absolute; left: 16px; right: 16px; bottom: 14px; color: #ffffff; font-weight: 700; font-size: 1.05rem; line-height: 1.4; text-align: left; }
+.playlist-feature .facade .play i { width: 60px; height: 60px; background: rgba(255, 255, 255, 0.94); }
+.playlist-feature .facade .play svg { width: 24px; height: 24px; fill: var(--accent); }
 .voice .v-text { margin: 0; font-size: 0.95rem; line-height: 1.62; color: var(--ink-soft); }
 .voice .src-link { font-size: 0.84rem; font-weight: 600; }
 

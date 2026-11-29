@@ -272,6 +272,16 @@ blockquote.big {
 .comm-stat span { font-size: 0.84rem; color: var(--muted); }
 @media (max-width: 860px) { .community { grid-template-columns: 1fr; } }
 
+/* Nhóm Zalo chờ lịch học — thẻ trắng gọn ngay dưới khối cộng đồng Skool */
+.zalo-wait {
+  margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-m); padding: 20px 24px; box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px;
+}
+.zalo-wait h3 { font-size: var(--text-card); font-weight: 700; margin: 0 0 4px; }
+.zalo-wait p { color: var(--ink-soft); margin: 0; }
+@media (max-width: 600px) { .zalo-wait .btn { width: 100%; justify-content: center; } }
+
 /* Khóa học từ fanpage Facebook */
 .fb-course { margin-top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: clamp(24px, 4vw, 40px); box-shadow: var(--shadow); }
 .fb-course h2 { font-size: var(--text-h2); font-weight: 800; margin: 0 0 10px; line-height: 1.25; }

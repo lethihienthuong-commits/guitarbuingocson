@@ -3,7 +3,9 @@
 // ============================================================
 // ---------- Video: bấm vào bất kỳ video nào cũng mở popup phát ngay trên trang ----------
 // Áp dụng cho: thẻ video bài giảng (facade), video đệm hát trong thẻ sheet
-// (facade tạo động khi đổi giọng) và mọi link trỏ thẳng tới một video YouTube
+// (facade tạo động khi đổi giọng), nút phát cả playlist (facade mang
+// data-playlist — nhúng videoseries trong cùng popup) và mọi link trỏ
+// thẳng tới một video YouTube
 // (youtube.com/watch?v=… hoặc youtu.be/…) — gồm cả danh sách “Video khác của
 // bài này” trong tab Sheet nhạc. Link kênh / playlist không có ID video thì
 // vẫn mở như liên kết ngoài bình thường. Riêng link mang data-open-external
@@ -21,6 +23,7 @@ var videoModalTitle = document.getElementById("videoModalTitle");
 var videoModalClose = document.getElementById("videoModalClose");
 var videoLastFocus = null;
 var vmCurrentId = null;
+var vmCurrentList = null;
 var vmAlive = false;
 var vmTimer = null;
 
@@ -68,10 +71,15 @@ function vmSetState(state) {
 }
 
 function vmBuildPlayer() {
-  if (!videoModalPlayer || !vmCurrentId) return;
+  if (!videoModalPlayer || (!vmCurrentId && !vmCurrentList)) return;
   vmAlive = false;
   videoModalPlayer.innerHTML = "";
-  var embedUrl = "https://www.youtube.com/embed/" + vmCurrentId + "?autoplay=1&rel=0&playsinline=1&enablejsapi=1";
+  // Chế độ playlist: nhúng videoseries theo mã playlist — trình phát
+  // chạy lần lượt mọi video trong playlist ngay trong popup, hết video
+  // này tự chuyển sang video tiếp theo.
+  var embedUrl = vmCurrentList
+    ? "https://www.youtube.com/embed/videoseries?list=" + vmCurrentList + "&autoplay=1&rel=0&playsinline=1&enablejsapi=1"
+    : "https://www.youtube.com/embed/" + vmCurrentId + "?autoplay=1&rel=0&playsinline=1&enablejsapi=1";
   var iframe = document.createElement("iframe");
   iframe.title = videoModalTitle.textContent;
   iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
@@ -89,7 +97,7 @@ function vmBuildPlayer() {
 // sàng / đổi trạng thái / gặp lỗi). Nhận được tín hiệu “sống” thì bỏ lớp
 // phủ ngay, không chờ hết giờ canh.
 window.addEventListener("message", function (ev) {
-  if (!vmCurrentId || !videoModal || videoModal.hidden) return;
+  if ((!vmCurrentId && !vmCurrentList) || !videoModal || videoModal.hidden) return;
   if (!ev.origin || ev.origin.indexOf("youtube") === -1) return;
   var data = ev.data;
   if (typeof data === "string") { try { data = JSON.parse(data); } catch (e) { return; } }
@@ -108,6 +116,7 @@ if (videoModalRetry) {
 function openVideoModal(id, title, thumb) {
   if (!videoModal || !id) return;
   videoLastFocus = document.activeElement;
+  vmCurrentList = null;
   vmCurrentId = id;
   videoModalTitle.textContent = (title || "Video YouTube").replace(/^Phát video:\s*/i, "");
   // Hai đường ra YouTube thật — nút lớn trên lớp phủ và link ở chân
@@ -129,10 +138,32 @@ function openVideoModal(id, title, thumb) {
   if (videoModalClose) videoModalClose.focus();
 }
 
+// Mở popup phát CẢ playlist (nút “Phát playlist” ở tab Video và tab
+// Cảm nhận học viên). Dùng chung popup, lớp phủ tải/lỗi và hai đường ra
+// YouTube với chế độ một video — chỉ khác địa chỉ nhúng videoseries và
+// link YouTube trỏ về trang playlist.
+function openPlaylistModal(listId, title) {
+  if (!videoModal || !listId) return;
+  videoLastFocus = document.activeElement;
+  vmCurrentId = null;
+  vmCurrentList = listId;
+  videoModalTitle.textContent = (title || "Playlist YouTube").replace(/^Phát playlist:\s*/i, "");
+  var listUrl = "https://www.youtube.com/playlist?list=" + listId;
+  var ytLink = document.getElementById("videoModalYtLink");
+  if (ytLink) ytLink.href = listUrl;
+  if (videoModalPlayYt) videoModalPlayYt.href = listUrl;
+  if (videoModalThumb) { videoModalThumb.removeAttribute("src"); videoModalThumb.style.display = "none"; }
+  videoModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  vmBuildPlayer();
+  if (videoModalClose) videoModalClose.focus();
+}
+
 function closeVideoModal() {
   if (!videoModal || videoModal.hidden) return;
   if (vmTimer) { clearTimeout(vmTimer); vmTimer = null; }
   vmCurrentId = null;
+  vmCurrentList = null;
   videoModal.hidden = true;
   if (videoModalPlayer) videoModalPlayer.innerHTML = ""; // gỡ hẳn iframe để dừng phát (cả tiếng)
   document.body.style.overflow = "";
@@ -155,6 +186,13 @@ document.addEventListener("click", function (ev) {
   if (!t || !t.closest) return;
   // Nút đóng hoặc lớp nền mờ quanh popup
   if (t.closest("[data-video-close]")) { closeVideoModal(); return; }
+  // Nút phát cả playlist (facade mang data-playlist) → popup phát playlist
+  var pbtn = t.closest(".facade[data-playlist]");
+  if (pbtn && pbtn.tagName === "BUTTON") {
+    ev.preventDefault();
+    openPlaylistModal(pbtn.getAttribute("data-playlist"), pbtn.getAttribute("aria-label"));
+    return;
+  }
   // Thẻ xem trước video (facade) — tĩnh và tạo động đều qua ủy quyền sự kiện này
   var btn = t.closest(".facade[data-youtube]");
   if (btn && btn.tagName === "BUTTON") {

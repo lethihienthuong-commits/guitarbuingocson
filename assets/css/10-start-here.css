@@ -1,0 +1,42 @@
+/* ============================================================
+   MODULE CSS 10 · start-here.css — Mục "Bắt đầu từ đâu?" trên
+   trang chủ: nằm ngay sau hero, trước mục Khám phá, giúp người
+   mới biết lối đi bắt đầu trong vài chục giây. Ba thẻ bước đi
+   theo đúng design system ở module 01: thẻ trắng bo tròn 12px
+   (--radius-m), viền --line, bóng --shadow, nút pill, một màu
+   nhấn xanh lá duy nhất, font Be Vietnam Pro.
+   Nội dung mục này chỉ dùng chữ mô tả chung — không học phí,
+   không lịch học, không con số/số liệu.
+   ============================================================ */
+
+/* Khối mục: nền trắng ngả xanh cực nhẹ như nền trang, khoảng
+   đệm gọn hơn section thường vì nằm giữa hero và phần thống kê. */
+.start-here { padding: var(--space-7) 20px var(--space-6); }
+
+/* Lưới ba bước: 3 cột trên màn hình rộng, tự xếp chồng khi hẹp
+   để không tràn ngang trên điện thoại. */
+.start-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .start-grid { grid-template-columns: 1fr; } }
+
+/* Thẻ từng bước: cột dọc, nút luôn nằm ở đáy thẻ cho đều hàng. */
+.start-card {
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-m); padding: 24px;
+  box-shadow: var(--shadow);
+}
+.start-card .step {
+  font-size: 0.8rem; color: var(--accent); font-weight: 800; letter-spacing: 0.08em;
+  background: var(--accent-soft); align-self: flex-start;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+}
+.start-card h3 { margin: 2px 0 0; font-size: var(--text-card); font-weight: 800; }
+.start-card p { margin: 0; color: var(--muted); font-size: 0.94rem; flex: 1; }
+.start-card .btn { align-self: flex-start; margin-top: 10px; }
+
+/* Rê chuột (chỉ máy có chuột, tôn trọng giảm chuyển động):
+   nâng nhẹ + bóng mềm như các thẻ khác trên trang. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .start-card { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease; }
+  .start-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--accent); }
+}

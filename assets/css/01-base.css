@@ -1,0 +1,121 @@
+/* ============================================================
+   MODULE CSS 01 · base.css — DESIGN SYSTEM thống nhất của toàn trang.
+   Nap dau tien; cac module 02–05 chi dung bien o day, khong tu dinh
+   nghia mau / bo tron / bong do rieng.
+
+   DESIGN SYSTEM — TỐI GIẢN · HIỆN ĐẠI · TINH TẾ
+   Xây trên bản sắc hiện tại (xanh lá vườn, nền sáng, Be Vietnam Pro),
+   chuẩn hoá thành một hệ token duy nhất:
+
+   MÀU SẮC — chỉ MỘT màu nhấn xanh lá cho nút chính, link và trạng
+     thái đang chọn. Nền: trắng và xanh lá rất nhạt. Chữ: xám đậm
+     gần đen (chính) và xám vừa (phụ). Viền mảnh, nhạt.
+     --accent      màu nhấn duy nhất #4c8430
+     --accent-soft cùng tông, rất nhạt — nền trạng thái chọn / hover
+     --bg          nền trang, trắng ngả xanh cực nhẹ
+     --bg-soft     nền phụ xanh lá rất nhạt (hero, section xen kẽ)
+     --ink         chữ chính, xám đậm gần đen
+     --ink-soft    chữ nội dung phụ
+     --muted       chữ phụ, xám vừa
+     --line        viền mảnh nhạt
+   TYPOGRAPHY — một font Be Vietnam Pro cho toàn trang.
+     Thang chữ rõ tầng: hero / tiêu đề mục (h2) / tiêu đề lớn (h1
+     trang con) / tiêu đề thẻ / nội dung. Tiêu đề chặt chữ
+     (letter-spacing âm nhẹ), nội dung thoáng với line-height 1.7.
+   HÌNH KHỐI — bo tròn 12px cho mọi thẻ, nút dạng pill, bóng đổ
+     mềm MỘT lớp rất nhẹ (một biến --shadow duy nhất cho mọi thẻ).
+   KHOẢNG CÁCH — nhịp 8px: --space-1..8 = 4/8/16/24/32/48/64px,
+     khoảng cách giữa các section đều nhau ở mọi cỡ màn hình.
+   TRẠNG THÁI — hover / focus / disabled / loading dùng chung một
+     quy ước ở cuối file này và trong 05-ux.css: focus là viền
+     accent 2px rõ ràng, disabled mờ 55% và không bấm được,
+     chuyển trạng thái mượt 0.2s. Màu nền khi bôi chọn chữ là
+     xanh lá nhạt.
+   CHẾ ĐỘ SÁNG CỐ ĐỊNH — trang chỉ có một giao diện sáng duy nhất.
+     Không dùng @media (prefers-color-scheme: dark): khối dark mode
+     cũ từng tự đổi nền thành xanh đậm khi hệ thống bật chế độ tối.
+     color-scheme "light" để trình duyệt không tự làm tối trang.
+   ================================================================ */
+:root {
+  color-scheme: light;
+
+  /* — Màu nhấn duy nhất và các sắc độ nền cùng tông — */
+  --accent: #4c8430;
+  --accent-soft: #e9f2d8;
+  --leaf-200: #d5e5ba;
+
+  /* — Nền — */
+  --bg: #f8faf4;
+  --bg-soft: #eff5e4;
+  --surface: #ffffff;
+
+  /* — Chữ: xám đậm gần đen / xám vừa — */
+  --ink: #23272b;
+  --ink-soft: #454b51;
+  --muted: #6d747b;
+
+  /* — Viền và bóng: một quy ước duy nhất — */
+  --line: #e3e9db;
+  --shadow: 0 2px 12px rgba(35, 39, 43, 0.06);
+  --shadow-hover: 0 8px 24px rgba(35, 39, 43, 0.1);
+
+  /* — Chân trang: cùng tông nền phụ — */
+  --footer-bg: #e9f2d8;
+  --footer-ink: var(--ink);
+  --footer-muted: #59625c;
+
+  /* — Typography: một font, thang chữ rõ tầng — */
+  --font-display: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+  --text-h1: clamp(1.9rem, 4.2vw, 2.6rem);
+  --text-h2: clamp(1.7rem, 3.6vw, 2.25rem);
+  --text-h3: clamp(1.3rem, 2.6vw, 1.55rem);
+  --text-card: 1.05rem;
+  --text-base: 1rem;
+  --text-sm: 0.88rem;
+
+  /* — Khoảng cách: nhịp 8px — */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* — Bo tròn: thẻ 12px, nút pill — */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 12px;
+  --radius-pill: 999px;
+
+  --wrap-w: 1120px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+/* Tiêu đề: chặt chữ, dòng khít — phân tầng với nội dung thoáng */
+h1, h2, h3, h4 { letter-spacing: -0.015em; line-height: 1.25; }
+img { max-width: 100%; display: block; }
+a { color: var(--accent); }
+::selection { background: var(--leaf-200); color: var(--ink); }
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+.serif { font-family: var(--font-body); }
+
+/* ---------- Trạng thái dùng chung: disabled / loading ---------- */
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  opacity: 0.55; cursor: not-allowed;
+}
+.btn[aria-disabled="true"], .chip[aria-disabled="true"], .key-btn[aria-disabled="true"] {
+  opacity: 0.55; pointer-events: none;
+}
+.is-loading { opacity: 0.65; pointer-events: none; }

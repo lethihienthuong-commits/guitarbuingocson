@@ -1,0 +1,105 @@
+/* ============================================================
+   MODULE CSS 07 · motion.css — Hiệu ứng động toàn trang, nạp
+   SAU CÙNG để phủ lên các module trước mà không sửa chúng:
+   1) Hiện dần khi cuộn tới — dùng các móc .reveal có sẵn trong
+      HTML, module JS 13-motion.js thêm class .in khi phần tử
+      vào khung nhìn (IntersectionObserver).
+   2) Chuyển động khi rê chuột — ảnh phóng nhẹ, thẻ nâng nhẹ,
+      nút có phản hồi nhấn. Chỉ máy có chuột + không giảm
+      chuyển động; điện thoại chỉ giữ hiệu ứng cuộn.
+   3) Hero — parallax nhẹ theo cuộn trang + lớp phủ nền trôi
+      rất nhẹ. Độ dịch chuyển và độ phóng truyền qua biến CSS
+      --px / --hz để hai hiệu ứng không tranh nhau transform.
+   Trạng thái ẩn ban đầu của .reveal CHỈ áp dụng khi thẻ html
+   có class .js-motion (do 13-motion.js tự thêm lúc chạy):
+   không có JavaScript thì nội dung vẫn hiện đầy đủ.
+   Các selector .reveal bọc trong :where() để độ ưu tiên bằng
+   0 — hiệu ứng riêng của từng thẻ (nâng khi rê chuột ở module
+   05) luôn thắng, không bị hiệu ứng hiện dần ghi đè.
+   ============================================================ */
+
+/* ---------- 1) Hiện dần khi cuộn tới ----------------------- */
+html.js-motion :where(.reveal) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+html.js-motion :where(.reveal.in) {
+  opacity: 1;
+  transform: translateY(0);
+  /* Dùng animation (không dùng transition) để không chiếm
+     thuộc tính transition của chính thẻ; fill-mode backwards
+     giữ trạng thái ẩn trong lúc chờ nhịp trễ so le. */
+  animation: motionReveal 0.6s ease-out backwards;
+}
+@keyframes motionReveal {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* ---------- 3) Hero: parallax + nền trôi nhẹ --------------- */
+.hero { position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -6%;
+  /* Lớp phủ sáng rất nhẹ cùng tông xanh lá của nền hero,
+     trôi chậm qua lại để nền "thở" mà không lòe loẹt. */
+  background: radial-gradient(ellipse 60% 50% at 30% 20%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+.hero-in { position: relative; z-index: 1; }
+.hero-photo { transform: translateY(var(--px, 0px)); will-change: transform; }
+.hero-photo img { transform: scale(var(--hz, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero::before { animation: heroDrift 18s ease-in-out infinite alternate; }
+}
+@keyframes heroDrift {
+  from { transform: translate3d(-1.5%, -1%, 0); }
+  to   { transform: translate3d(1.5%, 1.2%, 0); }
+}
+
+/* ---------- 2) Rê chuột: ảnh phóng, thẻ nâng, nút nhấn ----- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Ảnh hero phóng nhẹ khi rê chuột — qua biến --hz, tách
+     khỏi --px của parallax trên khung ảnh nên không xung đột. */
+  .hero-photo img { transition: transform 0.5s ease; }
+  .hero-photo:hover { --hz: 1.04; }
+
+  /* Ảnh xem trước sheet phóng nhẹ trong khung cố định. */
+  .sheet-preview img { transition: transform 0.45s ease; }
+  .sheet-card:hover .sheet-preview img { transform: scale(1.04); }
+
+  /* Các thẻ nội dung chưa có hiệu ứng nâng: nâng nhẹ + đổ
+     bóng mềm giống các thẻ đã có ở module 05. */
+  .explore-card, .link-card, .voice, .song-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+  }
+  .explore-card:hover, .link-card:hover, .voice:hover, .song-card:hover {
+    transform: translateY(-3px); box-shadow: var(--shadow-hover);
+  }
+
+  /* Phản hồi khi nhấn nút: lún nhẹ, rõ mà tinh tế. Áp cho
+     cả chuột lẫn chạm trong lúc nhấn giữ. */
+  .btn, .buy-btn, .chip, .key-btn, .video-toggle, .group-tab,
+  .to-top, .essay-toc button, .pager a {
+    transition: transform 0.12s ease, background 0.2s ease,
+      border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease,
+      opacity 0.2s ease;
+  }
+  .btn:active, .buy-btn:active, .chip:active, .key-btn:active,
+  .video-toggle:active, .group-tab:active, .to-top:active,
+  .essay-toc button:active, .pager a:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- Giảm chuyển động: tắt hết ---------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Nội dung hiện ngay, không ẩn chờ hiệu ứng. */
+  html.js-motion :where(.reveal) { opacity: 1; transform: none; }
+  .hero-photo { transform: none; }
+  .hero-photo img { transform: none; }
+}

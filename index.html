@@ -3438,36 +3438,11 @@
       </div>
     </footer>
 
-    <!-- ============ POPUP PHÁT VIDEO (lightbox — phát ngay trên trang) ============ -->
-    <div class="video-modal" id="videoModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
-      <div class="video-modal-backdrop" data-video-close aria-hidden="true"></div>
-      <div class="video-modal-box">
-        <div class="video-modal-head">
-          <p class="video-modal-title" id="videoModalTitle">Video</p>
-          <button class="video-modal-close" id="videoModalClose" type="button" aria-label="Đóng video" data-video-close>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
-          </button>
-        </div>
-        <div class="video-modal-frame" id="videoModalFrame">
-          <div class="vm-player" id="videoModalPlayer"></div>
-          <div class="vm-overlay" id="videoModalOverlay" hidden>
-            <img class="vm-thumb" id="videoModalThumb" alt="" />
-            <div class="vm-shade"></div>
-            <div class="vm-ui">
-              <span class="vm-spinner" id="videoModalSpinner" aria-hidden="true"></span>
-              <p class="vm-status" id="videoModalStatus" role="status">Đang tải video…</p>
-              <a class="vm-yt-btn" id="videoModalPlayYt" data-open-external href="https://www.youtube.com/@guitarbuingocson" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Xem trên YouTube</a>
-              <p class="vm-yt-note">Trình xem trong ứng dụng chặn video nhúng nên video không phát tại đây — bấm nút trên để xem trực tiếp trên YouTube.</p>
-              <button class="vm-retry" id="videoModalRetry" type="button" hidden>Thử phát lại tại đây</button>
-            </div>
-          </div>
-        </div>
-        <div class="video-modal-foot">
-          <span>Xem trong ứng dụng có thể bị chặn video nhúng — hãy xem trực tiếp trên YouTube:</span>
-          <a class="vm-yt-foot-btn" id="videoModalYtLink" data-open-external href="https://www.youtube.com/@guitarbuingocson" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Xem trên YouTube</a>
-        </div>
-      </div>
-    </div>
+    <!-- ============ VIDEO PHÁT NGAY TẠI CHỖ — không còn popup phát video ============
+         Bấm vào ảnh xem trước (facade) ở bất kỳ thẻ video nào, module
+         08-video-player.js thay facade bằng khung phát YouTube ngay
+         trong thẻ, kèm thanh lựa chọn “Xem lớn hơn / Xem trên YouTube /
+         Đóng” ngay dưới khung phát. -->
 
     <!-- ============ POPUP XEM ẢNH LỚN (ảnh chụp bài gốc trên Skool) ============ -->
     <div class="img-modal" id="imgModal" hidden role="dialog" aria-modal="true" aria-labelledby="imgModalTitle">

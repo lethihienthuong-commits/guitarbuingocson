@@ -9,7 +9,7 @@
 //  2) Dung trang rieng tai dia chi #sheet/<slug>: anh xem truoc nua
 //     tren trang dau, ten bai, tac gia, dong thong tin, bo chon giong
 //     (doi ca anh xem truoc va video theo giong), nut "Xem video" mo
-//     khu video co facade — bam facade thi popup phat ngay tren trang
+//     khu video co facade — bam facade thi phat ngay tai cho
 //     nhu moi video khac (module 08 xu ly tap trung), nut "Mua sheet
 //     nhạc" giu nguyen thong bao mo phong nhu nut Mua tren the.
 //  3) Dat tieu de trang "Sheet nhạc [Tên bài] – [Tác giả]" (bai khong

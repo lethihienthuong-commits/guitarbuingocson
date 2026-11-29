@@ -114,47 +114,27 @@ section[id], article[id], [id="noi-dung"] { scroll-margin-top: 84px; }
 .video-modal-close { min-width: 44px; min-height: 44px; }
 .video-modal-actions a, .video-modal-actions button { min-height: 46px; }
 
-/* ---------- Popup video: nút "Xem trên YouTube" thật nổi bật -----
+/* ---------- Trình phát tại chỗ: nút "Xem trên YouTube" thật nổi bật -----
    Trình xem trong ứng dụng chặn video nhúng, nên khi trình phát
-   tại trang không chạy, nút mở YouTube là đường xem chắc chắn:
+   tại chỗ không chạy, nút mở YouTube là đường xem chắc chắn:
    nút lớn, viền sáng nổi trên lớp phủ tối, kèm dòng giải thích.
    Chỉ là giao diện — cơ chế phát nằm ở module 08-video-player.js. */
-.vm-yt-btn {
+.ip-yt-btn {
   font-size: 1.1rem; font-weight: 800;
   padding: 16px 34px; min-height: 56px; gap: 11px;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 14px 34px rgba(0, 0, 0, 0.45);
 }
-.vm-yt-btn svg { width: 20px; height: 20px; }
-.vm-yt-btn:hover { transform: scale(1.03); }
-.vm-yt-note {
-  display: none; margin: 0; max-width: 34em;
-  color: #ffffff; font-size: 0.94rem; font-weight: 500; line-height: 1.55;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-}
-/* Dòng giải thích chỉ hiện cùng lúc với nút YouTube (trạng thái dự phòng) */
-.vm-yt-btn:not([hidden]) ~ .vm-yt-note { display: block; }
-
-/* Chân popup: link YouTube thành nút đặc lớn, luôn nhìn thấy */
-.video-modal-foot { font-size: 0.92rem; align-items: center; }
-.vm-yt-foot-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--accent); color: #ffffff !important; text-decoration: none;
-  font-weight: 700; font-size: 1rem; white-space: nowrap;
-  padding: 12px 22px; min-height: 48px; border-radius: var(--radius-pill);
-  margin-left: auto; box-shadow: var(--shadow);
-}
-.vm-yt-foot-btn:hover { background: var(--accent); }
-.vm-yt-foot-btn svg { width: 16px; height: 16px; fill: #ffffff; flex: 0 0 auto; }
+.ip-yt-btn svg { width: 20px; height: 20px; }
+.ip-yt-btn:hover { transform: scale(1.03); }
 @media (max-width: 580px) {
-  .vm-yt-foot-btn { margin-left: 0; width: 100%; justify-content: center; }
-  .vm-yt-btn { padding: 15px 26px; font-size: 1.05rem; }
+  .ip-yt-btn { padding: 15px 26px; font-size: 1.05rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skip-link { transition: none; }
   .to-top { transition: none; }
   header.site { transition: none; }
-  .vm-yt-btn:hover { transform: none; }
+  .ip-yt-btn:hover { transform: none; }
 }
 
 /* ============================================================
@@ -197,7 +177,7 @@ section.block { padding: var(--space-8) 20px; }
 .btn { letter-spacing: 0.01em; transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease; }
 .btn-gold:hover, .btn-mint:hover { box-shadow: var(--shadow-hover); }
 .btn-ghost:hover { box-shadow: var(--shadow); }
-.buy-btn, .video-toggle, .chip, .key-btn, .vm-yt-foot-btn { transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease; }
+.buy-btn, .video-toggle, .chip, .key-btn, .ip-btn { transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 
 /* Điều hướng: chữ thoáng, mục đang chọn thanh mảnh */
@@ -237,7 +217,7 @@ nav.nav a { letter-spacing: 0.01em; transition: background 0.2s ease, color 0.2s
 /* ============================================================
    VIDEO — CHUYỂN ĐỘNG TINH TẾ theo design system tối giản:
    ảnh xem trước phóng nhẹ khi rê chuột, nút phát có vòng sáng
-   mềm đập nhịp chậm, thẻ video nâng nhẹ, popup mở mờ dần,
+   mềm đập nhịp chậm, thẻ video nâng nhẹ, khung phát tại chỗ,
    vòng xoay tải mượt. Mọi hiệu ứng chuyển động đều tắt khi
    người dùng bật prefers-reduced-motion. Chỉ là CSS — cơ chế
    phát video (lớp phủ, đồng hồ 6 giây, nút YouTube dự phòng)
@@ -245,9 +225,9 @@ nav.nav a { letter-spacing: 0.01em; transition: background 0.2s ease, color 0.2s
    ============================================================ */
 .facade { overflow: hidden; }
 .facade img { transition: transform 0.45s ease; }
-.video-modal-backdrop, .img-modal-backdrop { animation: vmBackdropIn 0.25s ease both; }
-@keyframes vmBackdropIn { from { opacity: 0; } to { opacity: 1; } }
-.vm-spinner { border-width: 3px; }
+.img-modal-backdrop { animation: ipBackdropIn 0.25s ease both; }
+@keyframes ipBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+.ip-spinner { border-width: 3px; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .facade:hover img { transform: scale(1.04); }
   .video-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
@@ -265,7 +245,7 @@ nav.nav a { letter-spacing: 0.01em; transition: background 0.2s ease, color 0.2s
 }
 @media (prefers-reduced-motion: reduce) {
   .facade img, .video-card { transition: none; }
-  .video-modal-backdrop, .img-modal-backdrop { animation: none; }
+  .img-modal-backdrop { animation: none; }
   .facade .play i { animation: none; }
 }
 
@@ -302,12 +282,12 @@ nav.nav a.cta { padding: 8px 14px; }
 .to-top svg { width: 19px; height: 19px; }
 .skip-link { padding: 10px 16px; }
 .video-modal-close svg { width: 16px; height: 16px; }
-.vm-yt-btn { min-height: 52px; padding: 13px 26px; font-size: 1.02rem; }
-.vm-yt-btn svg { width: 18px; height: 18px; }
-.vm-yt-foot-btn { min-height: 44px; padding: 10px 18px; font-size: 0.95rem; }
-.vm-retry { min-height: 38px; padding: 7px 15px; }
+.ip-yt-btn { min-height: 52px; padding: 13px 26px; font-size: 1.02rem; }
+.ip-yt-btn svg { width: 18px; height: 18px; }
+.ip-retry { min-height: 38px; padding: 7px 15px; }
+.ip-btn { min-height: 44px; }
 .video-modal-actions a, .video-modal-actions button { min-height: 44px; }
 .sheet-archive > summary { min-height: 48px; }
 @media (max-width: 580px) {
-  .vm-yt-btn { min-height: 48px; padding: 12px 22px; font-size: 0.98rem; }
+  .ip-yt-btn { min-height: 48px; padding: 12px 22px; font-size: 0.98rem; }
 }

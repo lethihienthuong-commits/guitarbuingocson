@@ -213,7 +213,7 @@
 .voices-wide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 @media (max-width: 900px) { .voices-wide { grid-template-columns: 1fr; } }
 
-/* Cảm nhận học viên — tiểu mục và lưới video playlist (bấm mở popup) */
+/* Cảm nhận học viên — tiểu mục và lưới video playlist (bấm phát ngay tại chỗ) */
 .cn-head { margin: 38px 0 16px; }
 .cn-head h3 { font-size: var(--text-h3); font-weight: 800; margin: 0 0 6px; line-height: 1.3; }
 .cn-head h3 em { color: var(--accent); font-style: normal; }
@@ -226,10 +226,10 @@
 .plist .facade .play svg { width: 19px; height: 19px; fill: var(--accent); }
 
 /* Thẻ phát CẢ playlist “Cảm nhận của học viên lớp online” ngay tại trang
-   (tab Video và đầu mục video của tab Cảm nhận): bấm nút phát mở popup
-   phát playlist dạng videoseries bằng chính trình phát chung — trước đây
-   playlist chỉ là một link dẫn ra YouTube nên trong trình xem của ứng
-   dụng bấm vào không bật lên được. */
+   (tab Video và đầu mục video của tab Cảm nhận): bấm nút phát là phát
+   playlist dạng videoseries ngay tại chỗ bằng chính trình phát chung
+   (module 08) — trước đây playlist chỉ là một link dẫn ra YouTube nên
+   trong trình xem của ứng dụng bấm vào không bật lên được. */
 .playlist-feature { max-width: 760px; margin: 22px 0 4px; }
 #cam-nhan .playlist-feature { margin-top: 0; margin-bottom: 18px; }
 .playlist-feature .facade { background: var(--accent); }

@@ -60,7 +60,7 @@
   }
   function imgFor(entry, key) {
     var s = entry.s;
-    return "assets/sheets/" + s.slug + (key ? "-" + key.toLowerCase().replace("#", "%23") : "-trang1") + ".jpg";
+    return "assets/sheets/" + s.slug + (key ? "-" + key.toLowerCase().replace("#", "%23") : "-trang1") + ".webp";
   }
 
   // ---------- 2) Gắn liên kết lên từng thẻ sheet ----------

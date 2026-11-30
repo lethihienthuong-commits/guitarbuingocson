@@ -54,6 +54,8 @@ function price(env, kind) {
   if (!Number.isInteger(n) || n <= 0) throw new HttpError(500, "Chưa cấu hình giá.");
   return n;
 }
+// Sheet bán theo từng giọng: id = "<slug>-<giọng>" (vd "13-jours-en-france-am"),
+// bài không chia giọng dùng id = "<slug>". File R2: sheets/<id>.pdf.
 function fileKey(kind, id) { return (kind === "ebook" ? "ebooks/" : "sheets/") + id + ".pdf"; }
 function validItem(kind, id) {
   if (kind === "sheet") return typeof id === "string" && SLUG_RE.test(id);

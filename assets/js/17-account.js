@@ -10,6 +10,7 @@
   var API = meta ? (meta.getAttribute("content") || "").replace(/\/+$/, "") : "";
   if (!API) return;
 
+  var PRICE_SHEET = 48000; // hiển thị; số tiền thật do Worker tính (SHEET_PRICE)
   var state = { loggedIn: false, email: "", isAdmin: false, owned: [], orders: [], payment: null };
   var pendingAfterLogin = null;
 
@@ -80,8 +81,16 @@
   function owns(kind, id) { return state.owned.some(function (o) { return o.kind === kind && o.id === id; }); }
   function titleOf(kind, id) {
     if (kind === "ebook") return "Ebook Tập " + id.replace("tap-", "");
-    var b = document.querySelector('[data-slug="' + id.replace(/"/g, "") + '"]');
-    return (b && (b.getAttribute("data-buy") || b.getAttribute("data-buy-detail"))) || id.replace(/-/g, " ");
+    function find(slug) { return document.querySelector('[data-slug="' + slug.replace(/"/g, "") + '"]'); }
+    function name(b) { return b.getAttribute("data-buy") || b.getAttribute("data-buy-detail"); }
+    var b = find(id);
+    if (b) return name(b);
+    var i = id.lastIndexOf("-");
+    if (i > 0 && (b = find(id.slice(0, i)))) {
+      var k = id.slice(i + 1).replace(/s(?=m?$)/, "#");
+      return name(b) + " — giọng " + k.charAt(0).toUpperCase() + k.slice(1);
+    }
+    return id.replace(/-/g, " ");
   }
   function dlLink(kind, id, text) {
     return el("a", { href: API + "/api/download/" + kind + "/" + id, text: text || "Tải PDF" });
@@ -161,13 +170,48 @@
       el("div", { class: "acct-row" }, [el("button", { class: "btn btn-ghost", type: "button", text: "Thư viện của tôi", onclick: libraryView })]),
     ]);
   }
-  function buySheet(slug, title) {
+  // Sheet bán theo từng giọng: mỗi giọng là một mục "<slug>-<giọng>".
+  function keyId(slug, key) { return key ? slug + "-" + key.toLowerCase().replace(/#/g, "s") : slug; }
+  function keysNear(btn) {
+    for (var n = btn.parentElement; n && n !== document.body; n = n.parentElement) {
+      var ks = n.querySelectorAll(".key-btn[data-key]");
+      if (ks.length) return [].map.call(ks, function (k) { return { key: k.getAttribute("data-key"), on: k.getAttribute("aria-pressed") === "true" }; });
+      if (n.matches(".sheet-card, .sheet-grid, section")) break;
+    }
+    return [];
+  }
+  function buySheet(btn) {
+    var slug = btn.getAttribute("data-slug");
+    var title = btn.getAttribute("data-buy") || btn.getAttribute("data-buy-detail") || "";
+    var keys = keysNear(btn);
     requireLogin(function () {
-      if (owns("sheet", slug)) {
-        render(title, [el("p", { text: "Bạn đã sở hữu sheet này." }), el("div", { class: "acct-row" }, [el("a", { class: "btn btn-gold", href: API + "/api/download/sheet/" + slug, text: "Tải PDF" })])]);
-        return;
+      var opts = keys.length ? keys : [{ key: "", on: true }];
+      var checks = [];
+      var listEl = el("div", { class: "acct-books" });
+      opts.forEach(function (o) {
+        var id = keyId(slug, o.key), own = owns("sheet", id);
+        var label = o.key ? "Giọng " + o.key : "Bản đầy đủ";
+        if (own) {
+          listEl.appendChild(el("label", { "data-owned": "" }, [label + " (đã có) · ", dlLink("sheet", id)]));
+          return;
+        }
+        var cb = el("input", { type: "checkbox", value: id });
+        if (o.on || opts.length === 1) cb.checked = true;
+        checks.push(cb);
+        listEl.appendChild(el("label", {}, [cb, label]));
+      });
+      var err = errBox();
+      var nodes = [el("p", { text: keys.length ? "Chọn giọng bạn muốn mua (" + vnd(PRICE_SHEET) + " mỗi giọng):" : "Giá: " + vnd(PRICE_SHEET) + "." }), listEl, err];
+      if (checks.length) {
+        nodes.push(el("div", { class: "acct-row" }, [el("button", { class: "btn btn-gold", type: "button", text: "Tiếp tục", onclick: function () {
+          var items = checks.filter(function (c) { return c.checked; }).map(function (c) { return { kind: "sheet", id: c.value }; });
+          if (!items.length) { err.textContent = "Hãy chọn ít nhất một giọng."; return; }
+          placeOrder(items, "Mua sheet: " + title);
+        } })]));
+      } else {
+        nodes.push(el("p", { text: "Bạn đã sở hữu tất cả giọng của bài này." }));
       }
-      placeOrder([{ kind: "sheet", id: slug }], "Mua sheet: " + title);
+      render("Mua sheet: " + title, nodes);
     }, "Đăng nhập để mua sheet và tải bản đầy đủ.");
   }
   function buyEbook() {
@@ -255,7 +299,7 @@
     var buy = e.target.closest && e.target.closest(".buy-btn[data-slug]");
     if (buy) {
       e.preventDefault(); e.stopImmediatePropagation();
-      buySheet(buy.getAttribute("data-slug"), buy.getAttribute("data-buy") || buy.getAttribute("data-buy-detail") || "");
+      buySheet(buy);
       return;
     }
     var eb = e.target.closest && e.target.closest("[data-ebook-buy]");

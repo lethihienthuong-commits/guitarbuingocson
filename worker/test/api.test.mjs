@@ -7,7 +7,7 @@ const ORIGIN = "https://guitarbuingocson.vn";
 function env(extra = {}) {
   return {
     DB: makeDB(), FILES: makeR2(["sheets/mong-dep-ngay-xua.pdf", "sheets/ban-khac.pdf", "ebooks/tap-1.pdf"]),
-    ALLOWED_ORIGIN: ORIGIN, ADMIN_EMAILS: "admin@example.com", SHEET_PRICE: "30000", EBOOK_PRICE: "260000",
+    ALLOWED_ORIGIN: ORIGIN, ADMIN_EMAILS: "admin@example.com", SHEET_PRICE: "48000", EBOOK_PRICE: "260000",
     BANK_NAME: "NH", BANK_ACCOUNT: "123", BANK_HOLDER: "Ten", OTP_PEPPER: "p", DEV_ECHO_OTP: "1", ...extra,
   };
 }
@@ -92,7 +92,7 @@ test("luồng mua: đặt đơn → chưa tải được → admin duyệt → t
   const o = await call(e, "POST", "/api/orders", { cookie: user, body: { items: [
     { kind: "sheet", id: "mong-dep-ngay-xua" }, { kind: "sheet", id: "mong-dep-ngay-xua" }, { kind: "ebook", id: "tap-1" }] } });
   assert.equal(o.status, 201);
-  assert.equal(o.data.order.amount, 290000); // 30.000 + 260.000, bỏ trùng
+  assert.equal(o.data.order.amount, 308000); // 48.000 + 260.000, bỏ trùng
   assert.equal(o.data.payment.memo, o.data.order.id);
   const id = o.data.order.id;
 
@@ -133,4 +133,11 @@ test("từ chối đơn không cấp quyền; mục không hợp lệ/không có
     assert.equal((await call(e, "POST", "/api/orders", { cookie: user, body: { items: [bad] } })).status, 400);
   }
   assert.equal((await call(e, "POST", "/api/orders", { cookie: user, body: { items: [{ kind: "sheet", id: "chua-co-file" }] } })).status, 404);
+});
+
+test("giá tính theo từng giọng: 2 giọng = 2 × 48.000", async () => {
+  const e = env({ FILES: makeR2(["sheets/bai-a-am.pdf", "sheets/bai-a-em.pdf"]) });
+  const user = await login(e, "k@test.com", "5.5.5.5");
+  const o = await call(e, "POST", "/api/orders", { cookie: user, body: { items: [{ kind: "sheet", id: "bai-a-am" }, { kind: "sheet", id: "bai-a-em" }] } });
+  assert.equal(o.status, 201); assert.equal(o.data.order.amount, 96000);
 });

@@ -18,15 +18,16 @@ wrangler d1 create bns                      # chép database_id vào wrangler.to
 wrangler d1 execute bns --remote --file=schema.sql
 wrangler r2 bucket create bns-files
 wrangler secret put OTP_PEPPER              # nhập một chuỗi ngẫu nhiên dài
+wrangler secret put ADMIN_EMAILS            # email admin (không ghi vào repo công khai)
 ```
-1. Sửa `wrangler.toml`: `database_id`, `ADMIN_EMAILS`, `SHEET_PRICE` (**giá hiện chỉ là giá giả định 30.000đ**), `BANK_*`, `MAIL_FROM`.
+1. Sửa `wrangler.toml`: `database_id`, `BANK_*`, `MAIL_FROM`. Giá: `SHEET_PRICE` = 48.000đ **cho mỗi giọng**, `EBOOK_PRICE` = 260.000đ/tập.
 2. Tên miền phải dùng Cloudflare DNS để gắn `api.guitarbuingocson.vn` (custom domain) và để gửi email.
 3. Bật **Cloudflare Email Service** cho tên miền (Dashboard → Email) và xác minh địa chỉ gửi `MAIL_FROM`. Binding `EMAIL` trong `wrangler.toml` dùng API `send()`; nếu tài khoản của bạn chưa có tính năng này hoặc khác API, chỉ cần sửa hàm `sendMail` trong `src/index.js`.
-4. Tải file thật lên R2 với đúng khóa: `sheets/<slug>.pdf` (slug là tên bài, ví dụ `13-jours-en-france`) và `ebooks/tap-1.pdf` … `ebooks/tap-14.pdf`:
+4. Tải file thật lên R2, **mỗi giọng một file**, tên giống ảnh xem trước trong `assets/sheets/` nhưng đuôi `.pdf`: `sheets/<slug>-<giọng>.pdf` (vd `sheets/13-jours-en-france-am.pdf`); bài không chia giọng: `sheets/<slug>.pdf`. Ebook: `ebooks/tap-1.pdf` … `ebooks/tap-14.pdf`.
    ```bash
-   wrangler r2 object put bns-files/sheets/13-jours-en-france.pdf --file=./13-jours-en-france.pdf
+   wrangler r2 object put bns-files/sheets/13-jours-en-france-am.pdf --file=./13-jours-en-france-am.pdf
    ```
-   Sheet chưa có file trong R2 sẽ **không cho đặt mua**.
+   Giọng nào chưa có file trong R2 sẽ **không cho đặt mua**.
 5. `wrangler deploy`, rồi điền địa chỉ API vào `index.html`: `<meta name="bns-api" content="https://api.guitarbuingocson.vn" />`. Để trống thì tính năng tắt, nút Mua giữ như cũ.
 
 ## Quy trình bán

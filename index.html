@@ -11,6 +11,8 @@
          phục vụ trang kèm chính sách referrer khắt khe hơn. -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content="Website chính thức của nhạc sĩ — nghệ sĩ guitar Bùi Ngọc Sơn: bộ giáo trình Guitar Đệm Đàn 14 tập, phương pháp Hát Theo Tiếng Đàn, video biểu diễn và bài giảng." />
+    <!-- Địa chỉ Worker API (xem worker/README.md). Để trống = tắt tính năng tài khoản. -->
+    <meta name="bns-api" content="" />
     <link rel="canonical" href="https://guitarbuingocson.vn/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bùi Ngọc Sơn" />
@@ -168,6 +170,7 @@
     <link rel="stylesheet" href="assets/css/09-contact.css" />
     <link rel="stylesheet" href="assets/css/10-start-here.css" />
     <link rel="stylesheet" href="assets/css/11-sheet-detail.css" />
+    <link rel="stylesheet" href="assets/css/12-account.css" />
   </head>
   <body>
     <a class="skip-link" href="#noi-dung">Bỏ qua tới nội dung chính</a>
@@ -185,6 +188,7 @@
           <a href="#tan-man">Tản mạn</a>
           <a href="#gioi-thieu">Giới thiệu</a>
         </nav>
+        <button class="acct-btn" id="acctBtn" type="button" hidden>Tài khoản</button>
       </div>
     </header>
 
@@ -410,6 +414,7 @@
                 <h4>Ebook — <b>260.000đ/cuốn</b> hoặc <b>10 USD/cuốn</b></h4>
                 <p>Ebook là file PDF, đặt mua qua biểu mẫu (mở tab mới) và thanh toán bằng chuyển khoản:</p>
                 <div class="btn-row" style="margin-top:14px">
+                  <button class="btn btn-gold" type="button" data-ebook-buy hidden>Mua ebook bằng tài khoản</button>
                   <a class="btn btn-gold" href="https://forms.gle/8D47WrbxQTCAKP347" target="_blank" rel="noopener">Mua ebook qua biểu mẫu</a>
                 </div>
                 <ol>
@@ -3536,5 +3541,6 @@
     <script defer src="assets/js/14-contact.js"></script>
     <script defer src="assets/js/15-sheet-pages.js"></script>
     <script defer src="assets/js/16-sheet-guard.js"></script>
+    <script defer src="assets/js/17-account.js"></script>
   </body>
 </html>

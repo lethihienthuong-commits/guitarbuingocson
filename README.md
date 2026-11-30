@@ -17,6 +17,10 @@ sheet nhạc, video biểu diễn, sáng tác, tản mạn và cảm nhận họ
 Đây là website tĩnh (HTML/CSS/JS), không cần máy chủ hay cài đặt gì thêm.
 Mở file `index.html` bằng trình duyệt là xem được.
 
+## Tài khoản & bán hàng
+
+Đăng nhập bằng email (OTP qua Cloudflare Worker), mua sheet/ebook bằng chuyển khoản, admin duyệt đơn. Xem `worker/README.md`.
+
 ## Liên hệ
 
 - Fanpage: https://www.facebook.com/guitarbuingocson

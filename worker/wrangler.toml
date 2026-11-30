@@ -1,0 +1,33 @@
+name = "bns-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Worker chạy tại api.guitarbuingocson.vn (cùng "site" với guitarbuingocson.vn
+# nên cookie phiên SameSite=Lax vẫn được gửi).
+routes = [{ pattern = "api.guitarbuingocson.vn", custom_domain = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bns"
+database_id = "THAY_BANG_ID_D1_CUA_BAN"
+
+# R2 chứa file thật: sheets/<slug>.pdf và ebooks/tap-<n>.pdf (KHÔNG công khai).
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bns-files"
+
+# Cloudflare Email Service: gửi mã OTP. Cần onboard tên miền gửi thư trong dashboard.
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+ALLOWED_ORIGIN = "https://guitarbuingocson.vn"
+COOKIE_DOMAIN = ".guitarbuingocson.vn"
+MAIL_FROM = "Bùi Ngọc Sơn <no-reply@guitarbuingocson.vn>"
+ADMIN_EMAILS = "admin@example.com"   # THAY: danh sách email admin, cách nhau bằng dấu phẩy
+SHEET_PRICE = "30000"      # VND — CẦN XÁC NHẬN GIÁ THẬT
+EBOOK_PRICE = "260000"     # VND (theo trang web hiện tại)
+BANK_NAME = "THAY: tên ngân hàng"
+BANK_ACCOUNT = "THAY: số tài khoản"
+BANK_HOLDER = "THAY: tên chủ tài khoản"
+# Bí mật (đặt bằng `wrangler secret put OTP_PEPPER`): OTP_PEPPER

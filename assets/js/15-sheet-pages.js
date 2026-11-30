@@ -190,7 +190,7 @@
                 '<span class="kp-label">Giọng:</span>' + keyBtns +
               "</div>" : "") +
             '<div class="sheet-actions">' +
-              '<button class="buy-btn" data-buy-detail="' + s.title + '">' + CART_SVG + "Mua sheet nhạc</button>" +
+              '<button class="buy-btn" data-buy-detail="' + s.title + '" data-slug="' + s.slug + '">' + CART_SVG + "Mua sheet nhạc</button>" +
               (hasVideo
                 ? '<button class="video-toggle" aria-expanded="false">' + PLAY_SVG + "<span>Xem video</span></button>"
                 : '<p class="sheet-no-video">Chưa có video riêng · <a href="' + YT_CHANNEL + '" target="_blank" rel="noopener">Xem kênh YouTube ↗</a></p>') +

@@ -31,8 +31,23 @@ wrangler secret put ADMIN_EMAILS            # email admin (không ghi vào repo 
 5. `wrangler deploy`, rồi điền địa chỉ API vào `index.html`: `<meta name="bns-api" content="https://api.guitarbuingocson.vn" />`. Để trống thì tính năng tắt, nút Mua giữ như cũ.
 
 ## Quy trình bán
-Khách đăng nhập → bấm Mua → tạo đơn (mã `BNSxxxxxx`) → chuyển khoản ghi mã đơn →
-admin đăng nhập, mở tên tài khoản → **Duyệt đơn (admin)** sau khi thấy tiền về → khách tải file.
+Khách đăng nhập → bấm Mua → tạo đơn (mã `BNS` + 8 số) → quét mã VietQR →
+**SePay báo tiền về qua webhook → đơn tự được duyệt** → trang tự hiện link tải.
+Nếu khách chuyển thiếu, hệ thống cộng dồn các lần chuyển cho tới khi đủ.
+Admin vẫn có nút **Duyệt đơn (admin)** để duyệt tay khi khách ghi sai nội dung.
+
+## Kết nối SePay (tự xác nhận chuyển khoản)
+1. my.sepay.vn → liên kết tài khoản ngân hàng nhận tiền.
+2. Công ty → Cấu hình chung → **Cấu trúc mã thanh toán**: tiền tố `BNS`, hậu tố **8 ký tự, chỉ số** (NumberOnly).
+3. Webhooks → Thêm webhook:
+   - URL: `https://api.guitarbuingocson.vn/api/sepay/webhook` (tạm thời: `https://bns-api.lethihienthuong.workers.dev/api/sepay/webhook`)
+   - Sự kiện: tiền vào; Content-Type: `application/json`
+   - Bảo mật: **HMAC-SHA256**, bấm tạo Secret Key rồi lưu lên Worker:
+     ```bash
+     wrangler secret put SEPAY_WEBHOOK_SECRET
+     ```
+4. `BANK_ACCOUNT` trong `wrangler.toml` phải đúng số tài khoản đã liên kết: webhook của tài khoản khác bị bỏ qua.
+5. Thử bằng Test mode của SePay: tạo một đơn, giả lập giao dịch có nội dung là mã đơn, xem đơn chuyển sang "Đã thanh toán".
 
 ## Chạy thử cục bộ (không cần Cloudflare)
 ```bash

@@ -49,3 +49,4 @@
 .acct-books label { font-weight: 500; display: flex; gap: 8px; align-items: center; margin: 0; }
 .acct-books label[data-owned] { color: var(--muted); }
 .acct-small { font-size: 0.85rem; color: var(--muted); }
+.acct-qr { display: block; width: 280px; max-width: 100%; height: auto; margin: 6px auto 4px; border-radius: 10px; }

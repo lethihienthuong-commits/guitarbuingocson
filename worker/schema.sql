@@ -44,3 +44,14 @@ CREATE TABLE IF NOT EXISTS entitlements (
   granted_at INTEGER NOT NULL,
   PRIMARY KEY (email, kind, item_id)
 );
+
+-- Giao dịch tiền vào nhận từ webhook SePay (id = id giao dịch SePay, chống trùng).
+CREATE TABLE IF NOT EXISTS sepay_transactions (
+  id INTEGER PRIMARY KEY,
+  order_id TEXT,
+  amount INTEGER NOT NULL,
+  content TEXT,
+  reference TEXT,
+  received_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sepay_order ON sepay_transactions(order_id);

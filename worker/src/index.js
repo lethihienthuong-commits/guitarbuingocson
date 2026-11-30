@@ -11,7 +11,7 @@ const MAX_PENDING_ORDERS = 5;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const EBOOK_RE = /^tap-([1-9]|1[0-4])$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
-const ORDER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const ORDER_RE = "BNS[0-9]{8}";
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -37,8 +37,8 @@ function randomDigits(n) {
   return out;
 }
 function orderCode() {
-  const b = crypto.getRandomValues(new Uint8Array(6));
-  return "BNS" + [...b].map((x) => ORDER_ALPHABET[x % ORDER_ALPHABET.length]).join("");
+  // Khớp "Cấu trúc mã thanh toán" trên SePay: tiền tố BNS, hậu tố 8 chữ số.
+  return "BNS" + randomDigits(8);
 }
 function normEmail(v) {
   const e = String(v || "").trim().toLowerCase();
@@ -56,6 +56,12 @@ function price(env, kind) {
 }
 // Sheet bán theo từng giọng: id = "<slug>-<giọng>" (vd "13-jours-en-france-am"),
 // bài không chia giọng dùng id = "<slug>". File R2: sheets/<id>.pdf.
+// Ảnh VietQR động (SePay, theo developer.sepay.vn/vi/tien-ich-khac/tao-qr-code) (BANK_NAME phải là short_name trong vietqr.app/banks.json, vd "Vietcombank").
+function qrUrl(env, amount, memo) {
+  if (!env.BANK_ACCOUNT || !env.BANK_NAME) return null;
+  const q = new URLSearchParams({ acc: env.BANK_ACCOUNT, bank: env.BANK_NAME, amount: String(amount), des: memo, template: "compact" });
+  return "https://vietqr.app/img?" + q.toString();
+}
 function fileKey(kind, id) { return (kind === "ebook" ? "ebooks/" : "sheets/") + id + ".pdf"; }
 function validItem(kind, id) {
   if (kind === "sheet") return typeof id === "string" && SLUG_RE.test(id);
@@ -258,7 +264,7 @@ async function createOrder(env, req) {
     ok: true, order: { id, amount, status: "pending", items: fresh },
     payment: {
       bank: env.BANK_NAME, account: env.BANK_ACCOUNT, holder: env.BANK_HOLDER,
-      amount, memo: id,
+      amount, memo: id, qr: qrUrl(env, amount, id),
     },
   }, 201);
 }
@@ -286,6 +292,64 @@ async function adminOrders(env, req, url) {
   return json(env, req, { orders });
 }
 
+// Đánh dấu đơn đã thanh toán và mở quyền tải cho khách (dùng chung cho admin và SePay).
+async function grantOrder(env, o) {
+  const now = Date.now();
+  const items = await orderItems(env, o.id);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE orders SET status = 'paid', decided_at = ? WHERE id = ? AND status = 'pending'").bind(now, o.id),
+    ...items.map((it) => env.DB.prepare("INSERT OR IGNORE INTO entitlements (email, kind, item_id, order_id, granted_at) VALUES (?, ?, ?, ?, ?)").bind(o.email, it.kind, it.id, o.id, now)),
+  ]);
+  try { await sendMail(env, o.email, `Đơn ${o.id} đã được xác nhận`, "Cảm ơn bạn! Đăng nhập website để tải sheet/ebook trong mục Thư viện của tôi."); } catch { /* bỏ qua */ }
+}
+
+// ---------- SePay webhook: tự xác nhận khi tiền về ----------
+async function hmacHex(secret, msg) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, enc.encode(msg)));
+}
+async function verifySepay(env, req, raw) {
+  if (env.SEPAY_WEBHOOK_SECRET) {
+    const sig = req.headers.get("X-SePay-Signature") || "";
+    const ts = Number(req.headers.get("X-SePay-Timestamp") || 0);
+    if (!ts || Math.abs(Date.now() / 1000 - ts) > 300) return false;
+    return safeEqual("sha256=" + await hmacHex(env.SEPAY_WEBHOOK_SECRET, `${ts}.${raw}`), sig);
+  }
+  if (env.SEPAY_API_KEY) return safeEqual("Apikey " + env.SEPAY_API_KEY, req.headers.get("Authorization") || "");
+  return false; // chưa cấu hình bí mật thì từ chối mọi webhook
+}
+function sepayOk() {
+  return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+}
+async function sepayWebhook(env, req) {
+  const raw = await req.text();
+  if (!(await verifySepay(env, req, raw))) {
+    return new Response(JSON.stringify({ success: false, message: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+  }
+  let p;
+  try { p = JSON.parse(raw); } catch { throw new HttpError(400, "JSON không hợp lệ."); }
+  const txId = Number(p.id);
+  if (!Number.isInteger(txId) || txId <= 0) throw new HttpError(400, "Thiếu id giao dịch.");
+  if (p.transferType !== "in") return sepayOk();
+  const want = String(env.BANK_ACCOUNT || "").replace(/\D/g, "");
+  if (want && String(p.accountNumber || "").replace(/\D/g, "") !== want) return sepayOk(); // tài khoản khác
+  const amount = Number(p.transferAmount);
+  if (!Number.isInteger(amount) || amount <= 0) return sepayOk();
+  const m = String(p.code || "").toUpperCase().match(new RegExp(ORDER_RE)) || String(p.content || "").toUpperCase().match(new RegExp(ORDER_RE));
+  const orderId = m ? m[0] : null;
+  // Chống trùng: mỗi giao dịch SePay chỉ ghi nhận một lần.
+  const ins = await env.DB.prepare(
+    "INSERT OR IGNORE INTO sepay_transactions (id, order_id, amount, content, reference, received_at) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(txId, orderId, amount, String(p.content || "").slice(0, 500), String(p.referenceCode || "").slice(0, 100), Date.now()).run();
+  if (!ins.meta || ins.meta.changes === 0 || !orderId) return sepayOk();
+  const o = await env.DB.prepare("SELECT id, email, amount, status FROM orders WHERE id = ?").bind(orderId).first();
+  if (!o || o.status !== "pending") return sepayOk();
+  // Cộng dồn các lần chuyển cho cùng đơn (khách có thể chuyển thiếu rồi chuyển bù).
+  const paid = await env.DB.prepare("SELECT COALESCE(SUM(amount), 0) AS s FROM sepay_transactions WHERE order_id = ?").bind(orderId).first();
+  if (paid.s >= o.amount) await grantOrder(env, o);
+  return sepayOk();
+}
+
 async function adminDecide(env, req, id, approve) {
   const admin = await requireAdmin(env, req);
   const o = await env.DB.prepare("SELECT id, email, status FROM orders WHERE id = ?").bind(id).first();
@@ -293,12 +357,7 @@ async function adminDecide(env, req, id, approve) {
   if (o.status !== "pending") throw new HttpError(409, "Đơn này đã được xử lý.");
   const now = Date.now();
   if (approve) {
-    const items = await orderItems(env, id);
-    await env.DB.batch([
-      env.DB.prepare("UPDATE orders SET status = 'paid', decided_at = ? WHERE id = ? AND status = 'pending'").bind(now, id),
-      ...items.map((it) => env.DB.prepare("INSERT OR IGNORE INTO entitlements (email, kind, item_id, order_id, granted_at) VALUES (?, ?, ?, ?, ?)").bind(o.email, it.kind, it.id, id, now)),
-    ]);
-    try { await sendMail(env, o.email, `Đơn ${id} đã được xác nhận`, "Cảm ơn bạn! Đăng nhập website để tải sheet/ebook trong mục Thư viện của tôi."); } catch { /* bỏ qua */ }
+    await grantOrder(env, o);
   } else {
     await env.DB.prepare("UPDATE orders SET status = 'rejected', decided_at = ? WHERE id = ? AND status = 'pending'").bind(now, id).run();
   }
@@ -330,9 +389,11 @@ export default {
   async fetch(req, env) {
     try {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(env, req) });
-      checkOrigin(env, req);
       const url = new URL(req.url);
       const p = url.pathname.replace(/\/+$/, "");
+      // Webhook SePay gọi từ máy chủ SePay (không có Origin), xác thực bằng HMAC/API key.
+      if (req.method === "POST" && p === "/api/sepay/webhook") return await sepayWebhook(env, req);
+      checkOrigin(env, req);
       const m = req.method;
       let g;
       if (m === "POST" && p === "/api/auth/request") return await authRequest(env, req);
@@ -340,9 +401,9 @@ export default {
       if (m === "POST" && p === "/api/auth/logout") return await authLogout(env, req);
       if (m === "GET" && p === "/api/me") return await me(env, req);
       if (m === "POST" && p === "/api/orders") return await createOrder(env, req);
-      if (m === "GET" && (g = p.match(/^\/api\/orders\/(BNS[A-Z0-9]{6})$/))) return await myOrder(env, req, g[1]);
+      if (m === "GET" && (g = p.match(new RegExp(`^/api/orders/(${ORDER_RE})$`)))) return await myOrder(env, req, g[1]);
       if (m === "GET" && p === "/api/admin/orders") return await adminOrders(env, req, url);
-      if (m === "POST" && (g = p.match(/^\/api\/admin\/orders\/(BNS[A-Z0-9]{6})\/(approve|reject)$/))) return await adminDecide(env, req, g[1], g[2] === "approve");
+      if (m === "POST" && (g = p.match(new RegExp(`^/api/admin/orders/(${ORDER_RE})/(approve|reject)$`)))) return await adminDecide(env, req, g[1], g[2] === "approve");
       if (m === "GET" && (g = p.match(/^\/api\/download\/(sheet|ebook)\/([a-z0-9-]+)$/))) return await download(env, req, g[1], g[2]);
       throw new HttpError(404, "Không tìm thấy.");
     } catch (e) {

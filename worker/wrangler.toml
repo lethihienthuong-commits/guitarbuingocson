@@ -29,9 +29,10 @@ COOKIE_DOMAIN = ".guitarbuingocson.vn"
 MAIL_FROM = "Bùi Ngọc Sơn <no-reply@guitarbuingocson.vn>"
 SHEET_PRICE = "48000"      # VND cho MỖI giọng của một bài
 EBOOK_PRICE = "260000"     # VND (theo trang web hiện tại)
-BANK_NAME = "THAY: tên ngân hàng"
+BANK_NAME = "THAY: tên ngân hàng"   # dùng short_name trong vietqr.app/banks.json, vd "Vietcombank", "MBBank"
 BANK_ACCOUNT = "THAY: số tài khoản"
 BANK_HOLDER = "THAY: tên chủ tài khoản"
 # Bí mật (đặt bằng `wrangler secret put <TÊN>`, không ghi vào repo công khai):
 #   OTP_PEPPER   — chuỗi ngẫu nhiên dài
 #   ADMIN_EMAILS — email admin, cách nhau bằng dấu phẩy
+#   SEPAY_WEBHOOK_SECRET — Secret Key HMAC-SHA256 của webhook SePay (hoặc SEPAY_API_KEY)

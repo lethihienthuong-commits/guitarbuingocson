@@ -158,17 +158,34 @@
     var list = el("ul", { class: "acct-list" }, items.map(function (it) { return el("li", { text: titleOf(it.kind, it.id) }); }));
     render(title || "Xác nhận đơn hàng", [
       el("p", { text: "Bạn đang mua:" }), list,
-      el("p", { class: "acct-small", text: "Sau khi tạo đơn, bạn chuyển khoản theo hướng dẫn. Sơn hoặc trợ giảng sẽ xác nhận và mở quyền tải file cho tài khoản " + state.email + "." }),
+      el("p", { class: "acct-small", text: "Sau khi tạo đơn, bạn quét mã QR để chuyển khoản. Hệ thống tự xác nhận khi tiền về và mở quyền tải file cho tài khoản " + state.email + "." }),
       err, el("div", { class: "acct-row" }, [go]),
     ]);
   }
+  var pollTimer = null;
   function orderDone(d) {
-    render("Đơn " + d.order.id + " đã được tạo", [
-      el("p", { text: "Hãy chuyển khoản đúng số tiền và ghi đúng nội dung để được xác nhận nhanh:" }),
-      paymentBox(d.payment, d.payment.amount, d.payment.memo),
-      el("p", { class: "acct-small", text: "Sau khi được xác nhận, file sẽ xuất hiện trong mục “Thư viện của tôi”. Cần hỗ trợ: gọi 0987301819 (có Zalo)." }),
-      el("div", { class: "acct-row" }, [el("button", { class: "btn btn-ghost", type: "button", text: "Thư viện của tôi", onclick: libraryView })]),
-    ]);
+    var status = el("p", { class: "acct-small", role: "status", text: "Đang chờ tiền về… trang sẽ tự cập nhật khi nhận được chuyển khoản." });
+    var nodes = [el("p", { text: "Quét mã QR bằng app ngân hàng, hoặc chuyển khoản đúng số tiền và nội dung dưới đây:" })];
+    if (d.payment.qr) nodes.push(el("img", { class: "acct-qr", src: d.payment.qr, alt: "Mã QR chuyển khoản cho đơn " + d.order.id, width: "280", height: "280" }));
+    nodes.push(paymentBox(d.payment, d.payment.amount, d.payment.memo), status,
+      el("p", { class: "acct-small", text: "Cần hỗ trợ: gọi 0987301819 (có Zalo)." }),
+      el("div", { class: "acct-row" }, [el("button", { class: "btn btn-ghost", type: "button", text: "Thư viện của tôi", onclick: libraryView })]));
+    render("Đơn " + d.order.id, nodes);
+    // Hỏi trạng thái đơn mỗi 5 giây trong tối đa 15 phút, dừng khi đóng popup.
+    clearInterval(pollTimer);
+    var tries = 0;
+    pollTimer = setInterval(function () {
+      if (modal.hidden || ++tries > 180 || !document.body.contains(status)) { clearInterval(pollTimer); return; }
+      api("GET", "/api/orders/" + d.order.id).then(function (r) {
+        if (r.order.status === "paid") {
+          clearInterval(pollTimer);
+          refresh().then(function () {
+            render("Đã nhận thanh toán", [el("p", { text: "Cảm ơn bạn! Đơn " + d.order.id + " đã được xác nhận. File đã sẵn sàng để tải:" }),
+              el("ul", { class: "acct-list" }, r.order.items.map(function (it) { return el("li", {}, [el("span", { text: titleOf(it.kind, it.id) }), dlLink(it.kind, it.id)]); }))]);
+          });
+        }
+      }).catch(function () {});
+    }, 5000);
   }
   // Sheet bán theo từng giọng: mỗi giọng là một mục "<slug>-<giọng>".
   function keyId(slug, key) { return key ? slug + "-" + key.toLowerCase().replace(/#/g, "s") : slug; }

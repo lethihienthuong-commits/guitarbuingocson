@@ -141,3 +141,9 @@ test("giá tính theo từng giọng: 2 giọng = 2 × 48.000", async () => {
   const o = await call(e, "POST", "/api/orders", { cookie: user, body: { items: [{ kind: "sheet", id: "bai-a-am" }, { kind: "sheet", id: "bai-a-em" }] } });
   assert.equal(o.status, 201); assert.equal(o.data.order.amount, 96000);
 });
+
+test("lỗi gửi email trả 503 rõ ràng", async () => {
+  const e = env({ DEV_ECHO_OTP: "0", EMAIL: { send: async () => { throw new Error("domain not verified"); } } });
+  const a = await call(e, "POST", "/api/auth/request", { body: { email: "z@test.com" } });
+  assert.equal(a.status, 503); assert.match(a.data.error, /chưa gửi được email/);
+});

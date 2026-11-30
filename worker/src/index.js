@@ -150,8 +150,14 @@ async function authRequest(env, req) {
   const now = Date.now();
   await env.DB.prepare("INSERT INTO otps (email, ip, code_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)")
     .bind(email, ip, await sha256(`${email}:${code}:${env.OTP_PEPPER || ""}`), now + OTP_TTL_MS, now).run();
-  const sent = await sendMail(env, email, "Mã đăng nhập Bùi Ngọc Sơn",
-    `Mã đăng nhập của bạn là: ${code}\nMã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.`);
+  let sent;
+  try {
+    sent = await sendMail(env, email, "Mã đăng nhập Bùi Ngọc Sơn",
+      `Mã đăng nhập của bạn là: ${code}\nMã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.`);
+  } catch (e) {
+    console.error("sendMail failed:", e && e.message);
+    throw new HttpError(503, "Hiện chưa gửi được email. Vui lòng thử lại sau hoặc liên hệ 0987301819.");
+  }
   const out = { ok: true };
   if (!sent) {
     if (env.DEV_ECHO_OTP === "1") out.devCode = code; // chỉ dùng khi phát triển cục bộ
@@ -229,6 +235,7 @@ async function createOrder(env, req) {
     const has = await env.DB.prepare("SELECT 1 AS x FROM entitlements WHERE email = ? AND kind = ? AND item_id = ?").bind(email, it.kind, it.id).first();
     if (has) continue;
     if (env.REQUIRE_FILE !== "0") {
+      if (!env.FILES) throw new HttpError(503, "Kho file chưa sẵn sàng. Vui lòng thử lại sau.");
       const head = await env.FILES.head(fileKey(it.kind, it.id));
       if (!head) throw new HttpError(404, `Hiện chưa có file cho "${it.id}".`);
     }
@@ -304,6 +311,7 @@ async function download(env, req, kind, id) {
   if (!validItem(kind, id)) throw new HttpError(400, "Mục không hợp lệ.");
   const has = await env.DB.prepare("SELECT 1 AS x FROM entitlements WHERE email = ? AND kind = ? AND item_id = ?").bind(email, kind, id).first();
   if (!has) throw new HttpError(403, "Bạn chưa sở hữu mục này.");
+  if (!env.FILES) throw new HttpError(503, "Kho file chưa sẵn sàng. Vui lòng thử lại sau.");
   const obj = await env.FILES.get(fileKey(kind, id));
   if (!obj) throw new HttpError(404, "File chưa được tải lên. Vui lòng liên hệ trợ giảng.");
   return new Response(obj.body, {

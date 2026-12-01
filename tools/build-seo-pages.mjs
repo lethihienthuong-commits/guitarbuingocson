@@ -301,6 +301,18 @@ write("/tan-man/", page({
   writeFileSync(join(ROOT, "index.html"), idx);
 }
 
+// trang 404 (Cloudflare Pages trả mã 404 thật khi có file này, thay vì trả trang chủ với mã 200)
+{
+  const html = page({
+    path: "/404.html", title: `Không tìm thấy trang | ${BRAND}`, description: "Trang bạn tìm không tồn tại hoặc đã được chuyển.",
+    h1: `<h1>Không tìm thấy trang này</h1>`,
+    body: `<p class="sp-lead">Đường dẫn có thể đã đổi hoặc gõ nhầm. Bạn có thể tìm tiếp ở đây:</p>
+<ul class="sp-list"><li><a href="/">Trang chủ</a></li><li><a href="/sheet/">Sheet nhạc đệm hát theo điệu (${sheetCount} bài)</a></li><li><a href="/tan-man/">Tản mạn về học guitar (${essays.length} bài)</a></li><li><a href="/#giao-trinh">Giáo trình Guitar Đệm Đàn 14 tập</a></li><li><a href="/#hoc-cung-son">Khóa Nhập Môn online</a></li></ul>
+<h2>Sheet theo điệu</h2><ul class="sp-list sp-list-cols">${vols.map((v) => `<li><a href="${volPath(v)}">Tập ${v.vol} — ${esc(v.style)}</a></li>`).join("")}</ul>`,
+  }).replace(/<link rel="canonical"[^>]*>\n/, '<meta name="robots" content="noindex" />\n').replace(/<meta property="og:url"[^>]*>\n/, "");
+  writeFileSync(join(ROOT, "404.html"), html);
+}
+
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

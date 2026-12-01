@@ -4,9 +4,8 @@ compatibility_date = "2025-01-01"
 
 # Worker chạy tại api.guitarbuingocson.vn (cùng "site" với guitarbuingocson.vn
 # nên cookie phiên SameSite=Lax vẫn được gửi).
-# BẬT khi tên miền đã "Active" trên Cloudflare (đổi nameserver xong):
-# routes = [{ pattern = "api.guitarbuingocson.vn", custom_domain = true }]
-workers_dev = true
+routes = [{ pattern = "api.guitarbuingocson.vn", custom_domain = true }]
+workers_dev = true   # giữ địa chỉ workers.dev cho webhook SePay cũ
 
 [[d1_databases]]
 binding = "DB"
@@ -14,10 +13,9 @@ database_name = "bns"
 database_id = "885b0509-c111-40ad-9cb8-b4aa7fa16ca4"
 
 # R2 chứa file thật: sheets/<slug>.pdf và ebooks/tap-<n>.pdf (KHÔNG công khai).
-# BẬT khi đã enable R2 trong Dashboard và tạo bucket bns-files:
-# [[r2_buckets]]
-# binding = "FILES"
-# bucket_name = "bns-files"
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bns-files"
 
 # Cloudflare Email Service: gửi mã OTP. Cần onboard tên miền gửi thư trong dashboard.
 [[send_email]]

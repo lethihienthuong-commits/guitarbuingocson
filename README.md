@@ -17,6 +17,18 @@ sheet nhạc, video biểu diễn, sáng tác, tản mạn và cảm nhận họ
 Đây là website tĩnh (HTML/CSS/JS), không cần máy chủ hay cài đặt gì thêm.
 Mở file `index.html` bằng trình duyệt là xem được.
 
+## Trang tĩnh cho SEO
+
+Website chính điều hướng bằng dấu `#`, nên mỗi bài sheet / tản mạn có thêm một trang HTML tĩnh
+với URL thật (`/sheet/<bài>/`, `/sheet/tap-<n>-<điệu>/`, `/tan-man/<bài>/`) để Google lập chỉ mục.
+Sau khi thêm/sửa bài trong `assets/js/0[2-5]-*.js` hoặc `index.html`, chạy lại:
+
+```bash
+node tools/build-seo-pages.mjs
+```
+
+Script sinh lại các thư mục `sheet/`, `tan-man/`, file `sitemap.xml` và khối link nội bộ trong `index.html`.
+
 ## Tài khoản & bán hàng
 
 Đăng nhập bằng email (OTP qua Cloudflare Worker), mua sheet/ebook bằng chuyển khoản, admin duyệt đơn. Xem `worker/README.md`.

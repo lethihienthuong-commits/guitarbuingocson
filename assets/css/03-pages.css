@@ -300,3 +300,8 @@
 .pager a b { font-size: 1.08rem; font-weight: 800; color: var(--accent); }
 .pager .spacer { flex: 1; max-width: 46%; }
 @media (max-width: 580px) { .pager a b { font-size: 0.98rem; } .pager a { padding: 13px 15px; } }
+/* Liên kết tới trang tĩnh SEO (/sheet/, /tan-man/) */
+.seo-hubs { margin: 14px 0 22px; font-size: 0.9rem; color: var(--muted); line-height: 1.9; }
+.seo-hubs a { color: var(--accent); white-space: nowrap; }
+.seo-hub-link { margin: 4px 0 10px; font-size: 0.92rem; }
+.e-source .src-page { display: inline-block; margin-left: 12px; font-size: 0.9rem; color: var(--accent); }

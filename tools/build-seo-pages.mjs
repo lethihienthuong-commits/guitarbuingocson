@@ -286,6 +286,18 @@ write("/tan-man/", page({
   idx = idx.replace(/<!-- SEO-LINKS:SHEET[\s\S]*?<!-- \/SEO-LINKS:SHEET -->/, hub);
   idx = idx.replace(/(<article class="essay[^"]*" id="([^"]+)">[\s\S]*?<div class="e-source">)([\s\S]*?)(<\/div>\s*<\/article>)/g, (all, head, id, src, tail) =>
     src.includes('class="src-page"') ? all : `${head}${src}  <a class="src-page" href="/tan-man/${id}/">Trang riêng của bài viết</a>\n              ${tail}`);
+  // JSON-LD "Blog" của trang chủ: gắn URL trang riêng cho từng bài viết.
+  idx = idx.replace(/<script type="application\/ld\+json">\s*(\{\s*"@context": "https:\/\/schema.org",\s*"@type": "Blog"[\s\S]*?)<\/script>/, (all, body) => {
+    const data = JSON.parse(body);
+    let n = 0;
+    for (const bp of data.blogPost || []) {
+      let e = essays.find((x) => x.title === bp.headline) || essays.find((x) => x.title.slice(0, 30) === bp.headline.slice(0, 30));
+      if (e) { bp.headline = e.title; bp.url = `${SITE}/tan-man/${e.id}/`; n++; }
+    }
+    data.url = SITE + "/tan-man/";
+    console.log(`JSON-LD Blog: gắn URL cho ${n}/${(data.blogPost || []).length} bài`);
+    return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n    </script>`;
+  });
   writeFileSync(join(ROOT, "index.html"), idx);
 }
 

@@ -3,7 +3,7 @@
 // ============================================================
 // ---------- Định tuyến: mỗi tab là một trang riêng ----------
 var ROUTES = {
-  "trang-chu":  { label: "Trang chủ",  title: "Bùi Ngọc Sơn — Website Nhạc Sĩ", banner: null },
+  "trang-chu":  { label: "Trang chủ",  title: "Học Guitar Đệm Hát – Giáo Trình 14 Tập | Bùi Ngọc Sơn", banner: null },
   "giao-trinh": { label: "Giáo trình", title: "Giáo trình Guitar Đệm Đàn — Bùi Ngọc Sơn",
                   banner: "Bộ giáo trình <em>Guitar Đệm Đàn</em>",
                   desc: "Tác phẩm lớn nhất của nhạc sĩ Bùi Ngọc Sơn: 14 tập phân theo nhịp và điệu — Tập 1 đã xuất bản kèm video hướng dẫn." },

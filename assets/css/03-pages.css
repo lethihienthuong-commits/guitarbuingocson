@@ -10,8 +10,8 @@
 .page-banner .crumb a { color: var(--muted); text-decoration: none; }
 .page-banner .crumb a:hover { color: var(--accent); }
 .page-banner .crumb b { color: var(--ink); font-weight: 700; }
-.page-banner h1 { font-weight: 800; font-size: var(--text-h1); line-height: 1.15; margin: 0 0 10px; }
-.page-banner h1 em { color: var(--accent); font-style: normal; }
+.page-banner .banner-title { font-weight: 800; font-size: var(--text-h1); line-height: 1.15; margin: 0 0 10px; }
+.page-banner .banner-title em { color: var(--accent); font-style: normal; }
 .page-banner p { color: var(--muted); margin: 0; max-width: 44em; font-size: 1rem; }
 
 /* Explore (trang chủ) */

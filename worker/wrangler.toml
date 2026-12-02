@@ -1,0 +1,36 @@
+name = "bns-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Worker chạy tại api.guitarbuingocson.vn (cùng "site" với guitarbuingocson.vn
+# nên cookie phiên SameSite=Lax vẫn được gửi).
+routes = [{ pattern = "api.guitarbuingocson.vn", custom_domain = true }]
+workers_dev = true   # giữ địa chỉ workers.dev cho webhook SePay cũ
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bns"
+database_id = "885b0509-c111-40ad-9cb8-b4aa7fa16ca4"
+
+# R2 chứa file thật: sheets/<slug>.pdf và ebooks/tap-<n>.pdf (KHÔNG công khai).
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bns-files"
+
+# Cloudflare Email Service: gửi mã OTP. Cần onboard tên miền gửi thư trong dashboard.
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+ALLOWED_ORIGIN = "https://guitarbuingocson.vn"
+COOKIE_DOMAIN = ".guitarbuingocson.vn"
+MAIL_FROM = "Bùi Ngọc Sơn <no-reply@guitarbuingocson.vn>"
+SHEET_PRICE = "48000"      # VND cho MỖI giọng của một bài
+EBOOK_PRICE = "260000"     # VND (theo trang web hiện tại)
+BANK_NAME = "THAY: tên ngân hàng"   # dùng short_name trong vietqr.app/banks.json, vd "Vietcombank", "MBBank"
+BANK_ACCOUNT = "THAY: số tài khoản"
+BANK_HOLDER = "THAY: tên chủ tài khoản"
+# Bí mật (đặt bằng `wrangler secret put <TÊN>`, không ghi vào repo công khai):
+#   OTP_PEPPER   — chuỗi ngẫu nhiên dài
+#   ADMIN_EMAILS — email admin, cách nhau bằng dấu phẩy
+#   SEPAY_WEBHOOK_SECRET — Secret Key HMAC-SHA256 của webhook SePay (hoặc SEPAY_API_KEY)

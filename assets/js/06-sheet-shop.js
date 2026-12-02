@@ -12,7 +12,7 @@ EXTRA_COLLECTIONS.forEach(function (col) {
     card.setAttribute("data-search", sheetNorm(s.title + " " + (s.sub || "") + " " + (s.author || "") + " " + col.style + " nhip " + col.nhip + " tap " + col.vol));
     var hasKeys = !!(s.keys && s.keys.length > 0);
     var firstKey = hasKeys ? s.keys[0] : null;
-    function imgFor(k) { return "assets/sheets/" + s.slug + (k ? "-" + k.toLowerCase().replace("#", "%23") : "-trang1") + ".jpg"; }
+    function imgFor(k) { return "assets/sheets/" + s.slug + (k ? "-" + k.toLowerCase().replace("#", "%23") : "-trang1") + ".webp"; }
     var keyBtns = hasKeys ? s.keys.map(function (k, i) {
       return '<button class="key-btn" data-key="' + k + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' + k + "</button>";
     }).join("") : "";
@@ -34,7 +34,7 @@ EXTRA_COLLECTIONS.forEach(function (col) {
             '<span class="kp-label">Giọng:</span>' + keyBtns +
           "</div>" : "") +
         '<div class="sheet-actions">' +
-          '<button class="buy-btn" data-buy="' + s.title + '">' + CART_SVG + "Mua sheet</button>" +
+          '<button class="buy-btn" data-buy="' + s.title + '" data-slug="' + s.slug + '">' + CART_SVG + "Mua sheet</button>" +
           (hasVideo
             ? '<button class="video-toggle" aria-expanded="false">' + PLAY_SVG + "<span>Xem video</span></button>"
             : '<p class="sheet-no-video">Chưa có video riêng · <a href="' + YT_CHANNEL + '" target="_blank" rel="noopener">Xem kênh YouTube ↗</a></p>') +

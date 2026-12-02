@@ -1,0 +1,24 @@
+# Cloudflare Pages: header theo đường dẫn (https://developers.cloudflare.com/pages/configuration/headers/)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Ảnh sheet, thumbnail video, ảnh tĩnh: hiếm khi đổi — cho trình duyệt lưu 30 ngày
+/assets/sheets/*
+  Cache-Control: public, max-age=2592000
+/assets/thumbs/*
+  Cache-Control: public, max-age=2592000
+/assets/cam-nhan/*
+  Cache-Control: public, max-age=2592000
+
+# CSS/JS không gắn mã phiên bản trong tên file — lưu 1 giờ, sau đó kiểm tra lại
+/assets/css/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/assets/js/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Mã nguồn Worker và script build không phải trang web
+/worker/*
+  X-Robots-Tag: noindex
+/tools/*
+  X-Robots-Tag: noindex

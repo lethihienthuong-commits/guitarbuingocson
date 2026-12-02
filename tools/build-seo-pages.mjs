@@ -289,13 +289,18 @@ write("/tan-man/", page({
   // JSON-LD "Blog" của trang chủ: gắn URL trang riêng cho từng bài viết.
   idx = idx.replace(/<script type="application\/ld\+json">\s*(\{\s*"@context": "https:\/\/schema.org",\s*"@type": "Blog"[\s\S]*?)<\/script>/, (all, body) => {
     const data = JSON.parse(body);
-    let n = 0;
+    let n = 0, synced = 0;
     for (const bp of data.blogPost || []) {
       let e = essays.find((x) => x.title === bp.headline) || essays.find((x) => x.title.slice(0, 30) === bp.headline.slice(0, 30));
-      if (e) { bp.headline = e.title; bp.url = `${SITE}/tan-man/${e.id}/`; n++; }
+      if (e) {
+        bp.headline = e.title; bp.url = `${SITE}/tan-man/${e.id}/`; n++;
+        // sameAs = link bài gốc đúng như nút "Đọc bài gốc" của bài (nếu là link bài cụ thể, không phải trang fanpage chung)
+        const src = (e.inner.match(/class="src-btn" href="([^"]+)"/) || [])[1];
+        if (src && !/^https:\/\/www\.facebook\.com\/guitarbuingocson\/?$/.test(src)) { if (bp.sameAs !== src) synced++; bp.sameAs = src; }
+      }
     }
     data.url = SITE + "/tan-man/";
-    console.log(`JSON-LD Blog: gắn URL cho ${n}/${(data.blogPost || []).length} bài`);
+    console.log(`JSON-LD Blog: gắn URL cho ${n}/${(data.blogPost || []).length} bài, cập nhật link bài gốc cho ${synced} bài`);
     return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n    </script>`;
   });
   writeFileSync(join(ROOT, "index.html"), idx);

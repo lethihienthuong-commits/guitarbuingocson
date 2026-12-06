@@ -95,7 +95,7 @@ nav.nav a.cta:hover { background: var(--accent); color: #ffffff; }
 .btn-dark { background: var(--ink); color: var(--bg); }
 .btn-dark:hover { background: var(--accent); color: #ffffff; }
 .hero-photo img {
-  width: 100%; max-height: 520px; object-fit: cover; object-position: top center;
+  width: 100%; height: auto; max-height: 520px; object-fit: cover; object-position: top center;
   border-radius: var(--radius-l); box-shadow: var(--shadow);
 }
 .hero-photo figcaption { padding: 10px 4px 0; font-size: 0.82rem; color: var(--muted); text-align: center; }

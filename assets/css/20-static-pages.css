@@ -1,0 +1,53 @@
+/* Trang tĩnh cho SEO (/sheet/…, /tan-man/…) — sinh bởi tools/build-seo-pages.mjs */
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Be Vietnam Pro", system-ui, sans-serif; line-height: 1.65; }
+.sp-wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+.sp-head { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.sp-head-in { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.sp-brand { font-weight: 800; color: var(--ink); text-decoration: none; line-height: 1.2; white-space: nowrap; }
+.sp-brand small { display: block; font-size: 0.6rem; letter-spacing: 0.28em; color: var(--accent); font-weight: 600; }
+.sp-nav { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.sp-nav a { color: var(--ink-soft); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 8px 10px; border-radius: 99px; white-space: nowrap; }
+.sp-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+.sp-main { padding: 22px 0 40px; }
+.sp-crumb { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.sp-crumb a { color: var(--muted); }
+.sp-crumb b { color: var(--ink-soft); font-weight: 600; }
+.sp-main h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.2; margin: 4px 0 14px; letter-spacing: -0.02em; }
+.sp-main h2 { font-size: 1.25rem; margin: 30px 0 10px; }
+.sp-main h2 span { color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+.sp-main a { color: var(--accent); }
+.sp-lead { font-size: 1.05rem; color: var(--ink-soft); }
+.sp-sub { color: var(--muted); }
+.sp-meta { margin: 0; color: var(--muted); font-size: 0.88rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sp-sheet { margin: 16px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.sp-sheet img { display: block; width: 100%; height: auto; }
+.sp-sheet figcaption { padding: 8px 14px; font-size: 0.85rem; color: var(--muted); }
+.sp-cta { margin: 18px 0; }
+.sp-btn { display: inline-block; background: var(--accent); color: #fff !important; text-decoration: none; font-weight: 700; padding: 12px 20px; border-radius: 99px; }
+.sp-videos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.sp-videos a { display: flex; gap: 10px; align-items: center; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px; font-size: 0.88rem; line-height: 1.35; }
+.sp-videos img { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; flex: none; }
+.sp-list { padding-left: 1.2em; margin: 6px 0 12px; }
+.sp-list li { margin: 4px 0; }
+.sp-list li span { color: var(--muted); font-size: 0.9rem; }
+.sp-list-cols { columns: 2 240px; column-gap: 28px; }
+.sp-list-cols li { break-inside: avoid; }
+.sp-vol h2 a { text-decoration: none; }
+.sp-pn { display: flex; justify-content: space-between; gap: 12px; margin: 26px 0 0; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.sp-essay figure { margin: 12px 0 18px; }
+.sp-essay img { max-width: 100%; height: auto; border-radius: 12px; }
+.sp-essay figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.sp-essay h4 { font-size: 1.1rem; margin: 22px 0 6px; }
+.sp-essay .e-lead { font-size: 1.06rem; font-weight: 500; }
+.sp-essay .e-source { margin-top: 24px; padding: 14px 16px; background: var(--bg-soft); border-radius: 12px; font-size: 0.92rem; }
+.sp-essay .src-label { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.sp-foot { border-top: 1px solid var(--line); background: var(--surface); padding: 22px 0; font-size: 0.9rem; color: var(--ink-soft); }
+.sp-foot p { margin: 4px 0; }
+.sp-meta .e-tag { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.78rem; padding: 3px 10px; border-radius: 99px; }
+@media (max-width: 640px) {
+  .sp-head { position: static; }
+  .sp-head-in { padding: 8px 12px 4px; gap: 4px; }
+  .sp-nav { margin: 0 -12px; padding: 0 6px 4px; }
+  .sp-nav a { font-size: 0.86rem; padding: 6px 9px; }
+  .sp-main { padding-top: 14px; }
+}

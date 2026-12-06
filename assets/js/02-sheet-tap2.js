@@ -116,7 +116,7 @@ if (sheetGrid) {
     var hasVideo = !!(s.video || s.videos);
     card.innerHTML =
       '<div class="sheet-preview">' +
-        '<img src="assets/sheets/' + s.slug + "-" + firstKey.toLowerCase() + '.jpg" alt="Xem trước nửa trên trang đầu sheet ' + s.title + ' — giọng ' + firstKey + '" loading="lazy" />' +
+        '<img src="assets/sheets/' + s.slug + "-" + firstKey.toLowerCase() + '.webp" alt="Xem trước nửa trên trang đầu sheet ' + s.title + ' — giọng ' + firstKey + '" loading="lazy" />' +
         '<span class="fade" aria-hidden="true"></span>' +
         '<span class="pv-lock" aria-hidden="true">' + LOCK_SVG + "</span>" +
         '<span class="pv-note">Xem trước 1/2 trang đầu</span>' +
@@ -130,7 +130,7 @@ if (sheetGrid) {
           '<span class="kp-label">Giọng:</span>' + keyBtns +
         "</div>" +
         '<div class="sheet-actions">' +
-          '<button class="buy-btn" data-buy="' + s.title + '">' + CART_SVG + "Mua sheet</button>" +
+          '<button class="buy-btn" data-buy="' + s.title + '" data-slug="' + s.slug + '">' + CART_SVG + "Mua sheet</button>" +
           (hasVideo
             ? '<button class="video-toggle" aria-expanded="false">' + PLAY_SVG + "<span>Xem video</span></button>"
             : '<p class="sheet-no-video">Chưa có video riêng · <a href="' + YT_CHANNEL + '" target="_blank" rel="noopener">Xem kênh YouTube ↗</a></p>') +
@@ -206,7 +206,7 @@ if (sheetGrid) {
         card.querySelectorAll(".key-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
         btn.setAttribute("aria-pressed", "true");
         var k = btn.getAttribute("data-key");
-        img.src = "assets/sheets/" + s.slug + "-" + k.toLowerCase() + ".jpg";
+        img.src = "assets/sheets/" + s.slug + "-" + k.toLowerCase() + ".webp";
         img.alt = "Xem trước nửa trên trang đầu sheet " + s.title + " — giọng " + k;
         renderKeyVideo(k);
       });

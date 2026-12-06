@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://guitarbuingocson.vn";
@@ -166,7 +167,17 @@ ${ld.map(jsonLd).join("\n")}
 const vols = loadSheets();
 const essays = loadEssays();
 const urls = [{ loc: "/", pri: "1.0" }, { loc: "/sheet/", pri: "0.9" }, { loc: "/tan-man/", pri: "0.9" }];
-const write = (path, html) => { const f = join(ROOT, path, "index.html"); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
+// lastmod ổn định: chỉ đổi ngày khi nội dung trang đổi (lưu hash trong tools/seo-pages-manifest.json).
+const MANIFEST = join(ROOT, "tools/seo-pages-manifest.json");
+const oldManifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
+const manifest = {};
+const TODAY = new Date().toISOString().slice(0, 10);
+function track(path, content, firstDate) {
+  const hash = createHash("sha256").update(content).digest("hex").slice(0, 16);
+  const prev = oldManifest[path];
+  manifest[path] = { hash, lastmod: prev && prev.hash === hash ? prev.lastmod : (prev ? TODAY : firstDate || TODAY) };
+}
+const write = (path, html) => { const f = join(ROOT, path, "index.html"); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); track(path, html); };
 
 rmSync(join(ROOT, "sheet"), { recursive: true, force: true });
 rmSync(join(ROOT, "tan-man"), { recursive: true, force: true });
@@ -265,7 +276,8 @@ essays.forEach((e, i) => {
 ${related.length ? `<h2>Bài cùng chủ đề “${esc(e.tag)}”</h2><ul class="sp-list">${related.map((x) => `<li><a href="/tan-man/${x.id}/">${esc(x.title)}</a></li>`).join("")}</ul>` : ""}
 <p><a href="/tan-man/">← Tất cả bài tản mạn</a> · <a href="/sheet/">Sheet nhạc đệm hát</a> · <a href="/#giao-trinh">Giáo trình 14 tập</a></p>`,
   }));
-  urls.push({ loc: path, pri: "0.6", lastmod: e.date });
+  urls.push({ loc: path, pri: "0.6" });
+  if (!oldManifest[path] && e.date) manifest[path].lastmod = e.date; // lần đầu: dùng ngày đăng bài
 });
 
 // danh mục tản mạn
@@ -306,6 +318,7 @@ write("/tan-man/", page({
     return `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n    </script>`;
   });
   writeFileSync(join(ROOT, "index.html"), idx);
+  track("/", idx);
 }
 
 // trang 404 (Cloudflare Pages trả mã 404 thật khi có file này, thay vì trả trang chủ với mã 200)
@@ -324,7 +337,8 @@ write("/tan-man/", page({
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u.loc}</loc><lastmod>${u.lastmod || today}</lastmod><priority>${u.pri}</priority></url>`).join("\n")}
+${urls.map((u) => `  <url><loc>${SITE}${u.loc}</loc><lastmod>${(manifest[u.loc] || {}).lastmod || today}</lastmod><priority>${u.pri}</priority></url>`).join("\n")}
 </urlset>
 `);
 console.log(`Đã tạo ${sheetCount} trang sheet, ${vols.length} trang tập, ${essays.length} trang tản mạn, 2 trang danh mục; sitemap ${urls.length} URL.`);
+writeFileSync(MANIFEST, JSON.stringify(manifest, null, 0).replace(/},"/g, '},\n"') + "\n");

@@ -27,7 +27,8 @@ Sau khi thêm/sửa bài trong `assets/js/0[2-5]-*.js` hoặc `index.html`, ch�
 node tools/build-seo-pages.mjs
 ```
 
-Script sinh lại các thư mục `sheet/`, `tan-man/`, file `sitemap.xml` và khối link nội bộ trong `index.html`.
+Script sinh lại các thư mục `sheet/`, `tan-man/`, file `sitemap.xml`, `404.html` và khối link nội bộ trong `index.html`.
+`tools/seo-pages-manifest.json` lưu hash từng trang để `lastmod` trong sitemap chỉ đổi khi nội dung trang thật sự đổi — nhớ commit file này.
 
 ## Tài khoản & bán hàng
 

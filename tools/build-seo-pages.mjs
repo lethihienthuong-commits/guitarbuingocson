@@ -296,7 +296,9 @@ write("/tan-man/", page({
         bp.headline = e.title; bp.url = `${SITE}/tan-man/${e.id}/`; n++;
         // sameAs = link bài gốc đúng như nút "Đọc bài gốc" của bài (nếu là link bài cụ thể, không phải trang fanpage chung)
         const src = (e.inner.match(/class="src-btn" href="([^"]+)"/) || [])[1];
-        if (src && !/^https:\/\/www\.facebook\.com\/guitarbuingocson\/?$/.test(src)) { if (bp.sameAs !== src) synced++; bp.sameAs = src; }
+        const generic = (u) => !u || /^https:\/\/www\.facebook\.com\/guitarbuingocson\/?$/.test(u);
+        // Chỉ thay khi sameAs đang là trang fanpage chung — không ghi đè link bài cụ thể đã chọn tay.
+        if (src && !generic(src) && generic(bp.sameAs)) { bp.sameAs = src; synced++; }
       }
     }
     data.url = SITE + "/tan-man/";

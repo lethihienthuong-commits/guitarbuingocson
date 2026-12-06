@@ -32,9 +32,14 @@ function loadSheets() {
   return vols;
 }
 
-// ---------- bài tản mạn (đọc từ index.html) ----------
+// ---------- bài tản mạn (nguồn: content/tan-man/<id>.html, thứ tự trong _thu-tu.json) ----------
 function loadEssays() {
-  const html = read("index.html");
+  const order = JSON.parse(read("content/tan-man/_thu-tu.json"));
+  const html = order.map((id) => {
+    const f = `content/tan-man/${id}.html`;
+    if (!existsSync(join(ROOT, f))) throw new Error(`Thiếu file ${f} (có trong _thu-tu.json)`);
+    return read(f);
+  }).join("\n");
   const out = [];
   const re = /<article class="essay[^"]*" id="([^"]+)">([\s\S]*?)<\/article>/g;
   let m;
@@ -49,8 +54,8 @@ function loadEssays() {
     out.push({
       id, title: stripTags(h3[1]), tag: tag ? stripTags(tag) : "Tản mạn", metaText,
       date: d ? `${d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}` : null,
-      inner: body.replace(/<p class="e-meta">[\s\S]*?<\/p>/, "").replace(/<h3>[\s\S]*?<\/h3>/, "")
-        .replace(/\s*<a class="src-page"[^>]*>[\s\S]*?<\/a>/, ""),
+      metaHtml: meta ? meta[0] : "",
+      inner: body.replace(/<p class="e-meta">[\s\S]*?<\/p>/, "").replace(/<h3>[\s\S]*?<\/h3>/, ""),
     });
   }
   return out;
@@ -173,7 +178,8 @@ const oldManifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "ut
 const manifest = {};
 const TODAY = new Date().toISOString().slice(0, 10);
 function track(path, content, firstDate) {
-  const hash = createHash("sha256").update(content).digest("hex").slice(0, 16);
+  // Bỏ qua khác biệt khoảng trắng (lùi lề, xuống dòng) — chỉ nội dung thật mới đổi lastmod.
+  const hash = createHash("sha256").update(content.replace(/\s+/g, " ")).digest("hex").slice(0, 16);
   const prev = oldManifest[path];
   manifest[path] = { hash, lastmod: prev && prev.hash === hash ? prev.lastmod : (prev ? TODAY : firstDate || TODAY) };
 }
@@ -296,8 +302,22 @@ write("/tan-man/", page({
   let idx = read("index.html");
   const hub = `<!-- SEO-LINKS:SHEET (tự sinh bởi tools/build-seo-pages.mjs) --><nav class="seo-hubs" aria-label="Sheet nhạc theo điệu"><b>Sheet theo điệu:</b> ${vols.map((v) => `<a href="${volPath(v)}">Tập ${v.vol} ${esc(v.style)}</a>`).join(" · ")} · <a href="/sheet/">Danh mục ${sheetCount} bài</a></nav><!-- /SEO-LINKS:SHEET -->`;
   idx = idx.replace(/<!-- SEO-LINKS:SHEET[\s\S]*?<!-- \/SEO-LINKS:SHEET -->/, hub);
-  idx = idx.replace(/(<article class="essay[^"]*" id="([^"]+)">[\s\S]*?<div class="e-source">)([\s\S]*?)(<\/div>\s*<\/article>)/g, (all, head, id, src, tail) =>
-    src.includes('class="src-page"') ? all : `${head}${src}  <a class="src-page" href="/tan-man/${id}/">Trang riêng của bài viết</a>\n              ${tail}`);
+  // Tab Tản mạn trên trang chủ: chỉ đoạn trích (meta, tiêu đề, ảnh, đoạn mở đầu) + "Đọc tiếp".
+  // Toàn văn nằm ở trang riêng /tan-man/<id>/ — tránh trùng nội dung và giảm dung lượng trang chủ.
+  const excerpts = essays.map((e) => {
+    const fig = (e.inner.match(/<figure>[\s\S]*?<\/figure>/) || [""])[0].replace(/<img(?![^>]*loading=)/, '<img loading="lazy"');
+    const lead = (e.inner.match(/<p class="e-lead">[\s\S]*?<\/p>/) || e.inner.match(/<div class="e-body">\s*(<p>[\s\S]*?<\/p>)/) || ["", ""]);
+    const src = (e.inner.match(/<div class="e-source">[\s\S]*?<\/div>/) || [""])[0];
+    return `<article class="essay reveal" id="${e.id}">
+  ${e.metaHtml}
+  <h3><a href="/tan-man/${e.id}/">${esc(e.title)}</a></h3>
+  ${fig}
+  <div class="e-body">${lead[1] && !lead[0].startsWith("<p class") ? lead[1] : lead[0]}</div>
+  <p class="e-more"><a href="/tan-man/${e.id}/">Đọc tiếp bài viết →</a></p>
+  ${src}
+</article>`.replace(/\n\s*\n/g, "\n").replace(/^/gm, "            ");
+  }).join("\n\n");
+  idx = idx.replace(/(<!-- TAN-MAN:START[^>]*-->)[\s\S]*?(\s*<!-- TAN-MAN:END -->)/, (all, a, b) => `${a}\n${excerpts}\n${b}`);
   // JSON-LD "Blog" của trang chủ: gắn URL trang riêng cho từng bài viết.
   idx = idx.replace(/<script type="application\/ld\+json">\s*(\{\s*"@context": "https:\/\/schema.org",\s*"@type": "Blog"[\s\S]*?)<\/script>/, (all, body) => {
     const data = JSON.parse(body);
